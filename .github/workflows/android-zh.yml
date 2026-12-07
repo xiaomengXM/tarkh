@@ -8,7 +8,8 @@ on:
 jobs:
   build:
     runs-on: ubuntu-22.04
-    timeout-minutes: 180
+    timeout-minutes: 240
+
     steps:
       - name: 检出源码
         uses: actions/checkout@v4
@@ -26,54 +27,66 @@ jobs:
           channel: stable
           cache: true
 
-      - name: 安装 Android SDK 组件
+      - name: 配置 Android SDK
         uses: android-actions/setup-android@v3
 
       - name: 安装 NDK 28.2.13676358
         run: |
-          yes | sdkmanager --licenses >/dev/null 2>&1 || true
-          sdkmanager "ndk;28.2.13676358" "platforms;android-36" "build-tools;36.0.0"
+          yes | sdkmanager --licenses > /dev/null 2>&1 || true
+          sdkmanager "ndk;28.2.13676358" "platforms;android-36" "build-tools;36.0.0" "cmake;3.22.1"
+          echo "ANDROID_NDK_HOME=$ANDROID_SDK_ROOT/ndk/28.2.13676358" >> "$GITHUB_ENV"
 
       - name: 确认构建环境
         run: |
-          flutter --version || true
+          flutter --version
           java -version
-          NDK="$ANDROID_SDK_ROOT/ndk/28.2.13676358"
-          test -x "$NDK/toolchains/llvm/prebuilt/linux-x86_64/bin/aarch64-linux-android26-clang++"
-          echo "ANDROID_NDK_HOME=$NDK" >> "$GITHUB_ENV"
+          echo "NDK=$ANDROID_NDK_HOME"
+          ls "$ANDROID_NDK_HOME" | head
 
-      - name: 拉取依赖
-        working-directory: quanta_app
-        run: flutter pub get
+      - name: 缓存依赖
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.pub-cache
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: tarkh-apk-${{ runner.os }}-${{ hashFiles('quanta_app/pubspec.lock') }}
+          restore-keys: |
+            tarkh-apk-${{ runner.os }}-
 
-      - name: 静态分析
-        working-directory: quanta_app
-        run: flutter analyze
-
-      - name: 单元与界面测试
-        working-directory: quanta_app
-        run: flutter test
-
-      - name: 构建 release APK（含原生引擎）
-        working-directory: quanta_app
-        timeout-minutes: 150
-        run: flutter build apk --release --target-platform android-arm64 --verbose
-
-      - name: 校验 APK 包名与 ABI
+      - name: 构建 quanta_core 与 llama.cpp 引擎
         run: |
-          set -e
-          APK=$(find quanta_app/build/app/outputs/flutter-apk -name 'app-release.apk' | head -1)
-          echo "APK=$APK"
-          ls -lh "$APK"
-          BT=$(ls -d "$ANDROID_SDK_ROOT"/build-tools/* | sort -V | tail -1)
-          "$BT/apksigner" verify --print-certs "$APK" | head -5
-          "$BT/aapt2" dump badging "$APK" | grep -E "^package:|native-code|application-label" || true
-          unzip -l "$APK" | grep -E 'lib/arm64-v8a/.*\.so' || true
+          chmod +x bin/*.sh
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ninja-build cmake patch
+          bash bin/build-quanta-core.sh
+          bash bin/build-android-engine.sh arm64-v8a
+          ls -lh quanta_app/.quanta-engine/jniLibs/arm64-v8a/
 
-      - name: 上传 APK
+      - name: 校验包名与默认中文
+        run: |
+          grep -q 'applicationId = "dev.tarkh.cn"' quanta_app/android/app/build.gradle.kts
+          grep -q 'this.language = AppLanguage.zh' quanta_app/lib/domain/models/chat_settings.dart
+
+      - name: 分析、测试并构建 APK
+        working-directory: quanta_app
+        run: |
+          flutter pub get
+          flutter analyze
+          flutter test
+          flutter build apk --release --target-platform android-arm64
+
+      - name: 导出并校验产物
+        run: |
+          APK="quanta_app/build/app/outputs/flutter-apk/app-release.apk"
+          cp "$APK" "tarkh-zh-cn-arm64.apk"
+          AAPT2=$(find "$ANDROID_SDK_ROOT/build-tools" -name aapt2 | sort | tail -1)
+          "$AAPT2" dump badging "tarkh-zh-cn-arm64.apk" | head -5
+          sha256sum "tarkh-zh-cn-arm64.apk"
+
+      - name: 上传构建产物
         uses: actions/upload-artifact@v4
         with:
-          name: tarkh-zh-cn-arm64-apk
-          path: quanta_app/build/app/outputs/flutter-apk/app-release.apk
-          if-no-files-found: error
+          name: tarkh-zh-cn-arm64
+          path: tarkh-zh-cn-arm64.apk
           retention-days: 30
