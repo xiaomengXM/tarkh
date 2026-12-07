@@ -64,7 +64,7 @@ typedef ExportedDeliverable = ({String name, String path, int bytes});
 
 class NativeEngine {
   NativeEngine({MethodChannel? channel})
-    : _channel = channel ?? const MethodChannel('dev.tarkh.cn/native_engine');
+    : _channel = channel ?? const MethodChannel('dev.quanta/native_engine');
 
   final MethodChannel _channel;
 

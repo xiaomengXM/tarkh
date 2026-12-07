@@ -345,12 +345,12 @@ void main() {
     addTearDown(() => messenger.setMockMethodCallHandler(channel, null));
     final vm = ChatViewModel(
       client: _FakeLlamaClient(),
-      prefsStore: _FakePrefsStore(),
+      prefsStore: _FakePrefsStore()
+        .._stored = const ChatSettings(language: AppLanguage.en),
       nativeEngine: _FakeNativeEngine(),
     );
     await vm.init();
     await tester.pumpWidget(QuantaApp(viewModel: vm));
-
     await tester.enterText(find.byType(TextField), 'Hello');
     await tester.tap(find.byTooltip('Dictate a message'));
     await tester.pump();

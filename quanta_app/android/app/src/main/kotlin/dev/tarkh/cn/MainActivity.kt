@@ -41,7 +41,7 @@ class MainActivity : FlutterActivity() {
         super.configureFlutterEngine(flutterEngine)
         val messenger = flutterEngine.dartExecutor.binaryMessenger
         voice = VoiceInput(this, messenger, strings)
-        channel = MethodChannel(messenger, "dev.tarkh.cn/native_engine")
+        channel = MethodChannel(messenger, "dev.quanta/native_engine")
         worker.execute { library.removeIncompleteImports() }
         channel.setMethodCallHandler { call, result ->
             when (call.method) {

@@ -18,7 +18,7 @@ internal class VoiceInput(
     messenger: BinaryMessenger,
     private val strings: NativeStrings,
 ) {
-    private val channel = MethodChannel(messenger, "dev.tarkh.cn/speech_input")
+    private val channel = MethodChannel(messenger, "dev.quanta/speech_input")
     private var recognizer: SpeechRecognizer? = null
     private var activeId: Int? = null
     private var pending: Request? = null
