@@ -13,7 +13,7 @@ staging=$(mktemp -d "$(dirname "$destination")/inkling-source.XXXXXXXX")
 trap 'rm -rf -- "$staging"' EXIT
 repo="$staging/git"
 merge_tool="$staging/additive_merge.py"
-git clone --quiet --no-checkout --filter=blob:none "$upstream" "$repo"
+git clone --quiet --no-checkout "$upstream" "$repo"
 refs=()
 while read -r origin number commit; do
   refs+=("refs/pins/$commit:refs/pins/$commit")
