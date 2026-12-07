@@ -30,7 +30,7 @@ test("android-arm épingle mmap, le KV q8 et flash attention", () => {
 test("hors du téléphone, une clé est exigée et le KV reste f16", () => {
   assert.throws(
     () => enginePlan({ platform: "desktop", model: "/m.gguf", host: "0.0.0.0" }),
-    /clé API/,
+    /API 密钥/,
   );
   const plan = enginePlan({
     platform: "desktop",
@@ -51,5 +51,5 @@ test("le script Android contient le même profil", () => {
   for (const flag of ["-lm mmap", "-ctk", "q8_0", "-fa on", "--jinja", "--cpu-strict 1", "mmproj"]) {
     assert.ok(shell.includes(flag), flag);
   }
-  assert.match(shell, /clé API est obligatoire/);
+  assert.match(shell, /必须提供 API 密钥/);
 });

@@ -129,6 +129,7 @@ class _ChatScreenState extends State<ChatScreen> {
               context.tr(
                 'Dictation is unavailable.',
                 'La dictée est indisponible.',
+                '语音输入不可用。',
               ),
         );
       }
@@ -158,7 +159,11 @@ class _ChatScreenState extends State<ChatScreen> {
       if (picked == null || !mounted) return;
       if (await picked.length() > maxUploadBytes) {
         throw FormatException(
-          language.text('The image exceeds 8 MiB.', 'L’image dépasse 8 Mio.'),
+          language.text(
+            'The image exceeds 8 MiB.',
+            'L’image dépasse 8 Mio.',
+            '图像超过 8 MiB。',
+          ),
         );
       }
       final bytes = await picked.readAsBytes();
@@ -231,6 +236,7 @@ class _ChatScreenState extends State<ChatScreen> {
               language.text(
                 '${file.name} exceeds 8 MiB.',
                 '${file.name} dépasse 8 Mio.',
+                '${file.name} 超过 8 MiB。',
               ),
             );
           }
@@ -280,13 +286,18 @@ class _ChatScreenState extends State<ChatScreen> {
             ListTile(
               leading: const Icon(Icons.photo_library_outlined),
               title: Text(
-                context.tr('Choose from gallery', 'Image depuis la galerie'),
+                context.tr(
+                  'Choose from gallery',
+                  'Image depuis la galerie',
+                  '从相册选择',
+                ),
               ),
               subtitle: visionDisabled
                   ? Text(
                       context.tr(
                         'Text-only model selected',
                         'Modèle texte sélectionné',
+                        '当前选择的模型仅支持文本',
                       ),
                     )
                   : null,
@@ -300,7 +311,9 @@ class _ChatScreenState extends State<ChatScreen> {
             ),
             ListTile(
               leading: const Icon(Icons.photo_camera_outlined),
-              title: Text(context.tr('Take a photo', 'Prendre une photo')),
+              title: Text(
+                context.tr('Take a photo', 'Prendre une photo', '拍照'),
+              ),
               enabled: !visionDisabled,
               onTap: visionDisabled
                   ? null
@@ -312,17 +325,19 @@ class _ChatScreenState extends State<ChatScreen> {
             ListTile(
               leading: const Icon(Icons.description_outlined),
               title: Text(
-                context.tr('Attach documents', 'Joindre des documents'),
+                context.tr('Attach documents', 'Joindre des documents', '添加文档'),
               ),
               subtitle: Text(
                 NativeEngine.isAndroid
                     ? context.tr(
                         'PDF, Word, PowerPoint, Code, Text, CSV',
                         'PDF, Word, PowerPoint, Code, Texte, CSV',
+                        'PDF、Word、PowerPoint、代码、文本、CSV',
                       )
                     : context.tr(
                         'Code, Text, CSV, Markdown, JSON',
                         'Code, Texte, CSV, Markdown, JSON',
+                        '代码、文本、CSV、Markdown、JSON',
                       ),
               ),
               onTap: () {
@@ -350,6 +365,7 @@ class _ChatScreenState extends State<ChatScreen> {
           context.tr(
             'Copied to clipboard (file export is Android-native)',
             'Copié dans le presse-papiers (export fichier natif Android)',
+            '已复制到剪贴板（文件导出需使用 Android 应用）',
           ),
         );
       }
@@ -364,7 +380,11 @@ class _ChatScreenState extends State<ChatScreen> {
       );
       if (mounted) {
         _showSnack(
-          context.tr('Exported ${res.name}', 'Exporté : ${res.name}'),
+          context.tr(
+            'Exported ${res.name}',
+            'Exporté : ${res.name}',
+            '已导出 ${res.name}',
+          ),
         );
       }
     } catch (err) {
@@ -377,7 +397,9 @@ class _ChatScreenState extends State<ChatScreen> {
         .split('\n')
         .map((l) => l.replaceAll(RegExp(r'^[#*\s-]+'), '').trim())
         .firstWhere((l) => l.isNotEmpty, orElse: () => 'Tarkh Document');
-    final title = firstLine.length > 48 ? firstLine.substring(0, 48) : firstLine;
+    final title = firstLine.length > 48
+        ? firstLine.substring(0, 48)
+        : firstLine;
     showModalBottomSheet<void>(
       context: context,
       showDragHandle: true,
@@ -389,6 +411,7 @@ class _ChatScreenState extends State<ChatScreen> {
                 context.tr(
                   'Export deliverable (100% offline)',
                   'Exporter le livrable (100 % hors ligne)',
+                  '导出文件（完全离线）',
                 ),
                 style: const TextStyle(fontWeight: FontWeight.w700),
               ),
@@ -401,12 +424,17 @@ class _ChatScreenState extends State<ChatScreen> {
             ListTile(
               leading: const Icon(Icons.picture_as_pdf_outlined),
               title: Text(
-                context.tr('PDF Document (.pdf)', 'Document PDF (.pdf)'),
+                context.tr(
+                  'PDF Document (.pdf)',
+                  'Document PDF (.pdf)',
+                  'PDF 文档（.pdf）',
+                ),
               ),
               subtitle: Text(
                 context.tr(
                   'Formatted A4 report with headings & code blocks',
                   'Rapport A4 mis en page avec titres et blocs de code',
+                  '包含标题和代码块的 A4 排版报告',
                 ),
               ),
               onTap: () {
@@ -424,12 +452,14 @@ class _ChatScreenState extends State<ChatScreen> {
                 context.tr(
                   'PowerPoint Deck (.pptx)',
                   'Présentation PowerPoint (.pptx)',
+                  'PowerPoint 演示文稿（.pptx）',
                 ),
               ),
               subtitle: Text(
                 context.tr(
                   '16:9 slides split automatically from headings',
                   'Diapositives 16:9 découpées automatiquement par titres',
+                  '根据标题自动拆分为 16:9 幻灯片',
                 ),
               ),
               onTap: () {
@@ -444,12 +474,17 @@ class _ChatScreenState extends State<ChatScreen> {
             ListTile(
               leading: const Icon(Icons.article_outlined),
               title: Text(
-                context.tr('Rich Markdown (.md)', 'Markdown enrichi (.md)'),
+                context.tr(
+                  'Rich Markdown (.md)',
+                  'Markdown enrichi (.md)',
+                  'Markdown 文档（.md）',
+                ),
               ),
               subtitle: Text(
                 context.tr(
                   'Ready for Obsidian, GitHub, Notion or VS Code',
                   'Prêt pour Obsidian, GitHub, Notion ou VS Code',
+                  '可用于 Obsidian、GitHub、Notion 或 VS Code',
                 ),
               ),
               onTap: () {
@@ -538,516 +573,577 @@ class _ChatScreenState extends State<ChatScreen> {
             vm.connectionState == EngineConnectionState.connected;
 
         return AnnotatedRegion<SystemUiOverlayStyle>(
-          value: (isDark
-                  ? SystemUiOverlayStyle.light
-                  : SystemUiOverlayStyle.dark)
-              .copyWith(
-                statusBarColor: Colors.transparent,
-                systemNavigationBarColor: Theme.of(
-                  context,
-                ).scaffoldBackgroundColor,
-                systemNavigationBarIconBrightness: isDark
-                    ? Brightness.light
-                    : Brightness.dark,
-              ),
+          value:
+              (isDark ? SystemUiOverlayStyle.light : SystemUiOverlayStyle.dark)
+                  .copyWith(
+                    statusBarColor: Colors.transparent,
+                    systemNavigationBarColor: Theme.of(context)
+                        .scaffoldBackgroundColor,
+                    systemNavigationBarIconBrightness: isDark
+                        ? Brightness.light
+                        : Brightness.dark,
+                  ),
           child: Scaffold(
-          body: SafeArea(
-            child: Column(
-              children: [
-                // Ultra-clean single-row Apple/ChatGPT top bar
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(8, 4, 6, 4),
-                  child: Row(
-                    children: [
-                      if (vm.hasChatArchive)
-                        IconButton(
-                          tooltip: context.tr('Chats', 'Discussions'),
-                          visualDensity: VisualDensity.compact,
-                          onPressed: _openHistory,
-                          icon: const Icon(Icons.menu_rounded, size: 22),
-                        ),
-                      Expanded(
-                        child: InkWell(
-                          onTap: vm.initialized ? _openModels : null,
-                          borderRadius: BorderRadius.circular(14),
-                          child: Padding(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 6,
-                              vertical: 4,
-                            ),
-                            child: Row(
-                              children: [
-                                _TarkhAvatar(size: 28, radius: 8),
-                                const SizedBox(width: 9),
-                                Expanded(
-                                  child: Column(
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.start,
-                                    mainAxisSize: MainAxisSize.min,
-                                    children: [
-                                      Row(
-                                        mainAxisSize: MainAxisSize.min,
-                                        children: [
-                                          Flexible(
-                                            child: Text(
-                                              'Tarkh',
-                                              maxLines: 1,
-                                              overflow: TextOverflow.ellipsis,
-                                              style: TextStyle(
-                                                fontSize: 15.5,
-                                                fontWeight: FontWeight.w700,
-                                                letterSpacing: -0.3,
-                                                color: scheme.onSurface,
+            body: SafeArea(
+              child: Column(
+                children: [
+                  // Ultra-clean single-row Apple/ChatGPT top bar
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(8, 4, 6, 4),
+                    child: Row(
+                      children: [
+                        if (vm.hasChatArchive)
+                          IconButton(
+                            tooltip: context.tr('Chats', 'Discussions', '历史对话'),
+                            visualDensity: VisualDensity.compact,
+                            onPressed: _openHistory,
+                            icon: const Icon(Icons.menu_rounded, size: 22),
+                          ),
+                        Expanded(
+                          child: InkWell(
+                            onTap: vm.initialized ? _openModels : null,
+                            borderRadius: BorderRadius.circular(14),
+                            child: Padding(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 6,
+                                vertical: 4,
+                              ),
+                              child: Row(
+                                children: [
+                                  _TarkhAvatar(size: 28, radius: 8),
+                                  const SizedBox(width: 9),
+                                  Expanded(
+                                    child: Column(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      mainAxisSize: MainAxisSize.min,
+                                      children: [
+                                        Row(
+                                          mainAxisSize: MainAxisSize.min,
+                                          children: [
+                                            Flexible(
+                                              child: Text(
+                                                'Tarkh',
+                                                maxLines: 1,
+                                                overflow: TextOverflow.ellipsis,
+                                                style: TextStyle(
+                                                  fontSize: 15.5,
+                                                  fontWeight: FontWeight.w700,
+                                                  letterSpacing: -0.3,
+                                                  color: scheme.onSurface,
+                                                ),
                                               ),
                                             ),
-                                          ),
-                                          const SizedBox(width: 6),
-                                          Container(
-                                            width: 6.5,
-                                            height: 6.5,
-                                            decoration: BoxDecoration(
-                                              shape: BoxShape.circle,
-                                              color: vm.isLoading
-                                                  ? scheme.primary
-                                                  : isConnected
-                                                  ? qc.ok
-                                                  : qc.mutedText.withValues(
-                                                      alpha: 0.45,
-                                                    ),
-                                            ),
-                                          ),
-                                          const SizedBox(width: 2),
-                                          Icon(
-                                            Icons.keyboard_arrow_down_rounded,
-                                            size: 16,
-                                            color: qc.mutedText,
-                                          ),
-                                        ],
-                                      ),
-                                      Row(
-                                        children: [
-                                          Flexible(
-                                            child: Text(
-                                              vm.announcedModel,
-                                              maxLines: 1,
-                                              overflow: TextOverflow.ellipsis,
-                                              style: TextStyle(
-                                                fontSize: 11.5,
-                                                color: qc.mutedText,
-                                                height: 1.15,
+                                            const SizedBox(width: 6),
+                                            Container(
+                                              width: 6.5,
+                                              height: 6.5,
+                                              decoration: BoxDecoration(
+                                                shape: BoxShape.circle,
+                                                color: vm.isLoading
+                                                    ? scheme.primary
+                                                    : isConnected
+                                                    ? qc.ok
+                                                    : qc.mutedText.withValues(
+                                                        alpha: 0.45,
+                                                      ),
                                               ),
                                             ),
-                                          ),
-                                          if (vm.supportsVision == true) ...[
-                                            const SizedBox(width: 5),
-                                            Tooltip(
-                                              message: context.tr(
-                                                'Vision enabled',
-                                                'Vision active',
-                                              ),
-                                              child: Icon(
-                                                Icons.visibility_outlined,
-                                                size: 13,
-                                                color: qc.ok,
-                                              ),
+                                            const SizedBox(width: 2),
+                                            Icon(
+                                              Icons.keyboard_arrow_down_rounded,
+                                              size: 16,
+                                              color: qc.mutedText,
                                             ),
                                           ],
-                                        ],
-                                      ),
-                                    ],
+                                        ),
+                                        Row(
+                                          children: [
+                                            Flexible(
+                                              child: Text(
+                                                vm.announcedModel,
+                                                maxLines: 1,
+                                                overflow: TextOverflow.ellipsis,
+                                                style: TextStyle(
+                                                  fontSize: 11.5,
+                                                  color: qc.mutedText,
+                                                  height: 1.15,
+                                                ),
+                                              ),
+                                            ),
+                                            if (vm.supportsVision == true) ...[
+                                              const SizedBox(width: 5),
+                                              Tooltip(
+                                                message: context.tr(
+                                                  'Vision enabled',
+                                                  'Vision active',
+                                                  '已启用视觉',
+                                                ),
+                                                child: Icon(
+                                                  Icons.visibility_outlined,
+                                                  size: 13,
+                                                  color: qc.ok,
+                                                ),
+                                              ),
+                                            ],
+                                          ],
+                                        ),
+                                      ],
+                                    ),
                                   ),
-                                ),
-                              ],
+                                ],
+                              ),
                             ),
                           ),
                         ),
-                      ),
-                      IconButton(
-                        visualDensity: VisualDensity.compact,
-                        icon: Icon(
-                          isDark
-                              ? Icons.light_mode_outlined
-                              : Icons.dark_mode_outlined,
-                          size: 20,
-                        ),
-                        tooltip: isDark
-                            ? context.tr('Light theme', 'Mode clair')
-                            : context.tr('Dark theme', 'Mode sombre'),
-                        onPressed: () {
-                          HapticFeedback.selectionClick();
-                          vm.toggleTheme(
-                            isDark ? Brightness.dark : Brightness.light,
-                          );
-                        },
-                      ),
-                      IconButton(
-                        visualDensity: VisualDensity.compact,
-                        icon: const Icon(Icons.edit_note_rounded, size: 23),
-                        tooltip: context.tr('New chat', 'Nouvelle discussion'),
-                        onPressed: vm.messages.isEmpty && vm.attachments.isEmpty
-                            ? null
-                            : () {
-                                _cancelSpeech();
-                                vm.clearChat();
-                                _promptCtrl.clear();
-                              },
-                      ),
-                      IconButton(
-                        visualDensity: VisualDensity.compact,
-                        onPressed: _openSettings,
-                        tooltip: context.tr('Settings', 'Réglages'),
-                        icon: const Icon(Icons.tune_rounded, size: 21),
-                      ),
-                      PopupMenuButton<String>(
-                        tooltip: context.tr('More options', 'Plus d’options'),
-                        icon: const Icon(Icons.more_horiz_rounded, size: 22),
-                        onSelected: (option) {
-                          if (option == 'bench') {
-                            _openBench();
-                          } else if (option == 'cache') {
-                            final cleared = context.tr(
-                              'Chat cache cleared',
-                              'Cache du chat purgé',
-                            );
-                            unawaited(
-                              vm.purgeContextCache().then((_) {
-                                if (!mounted) return;
-                                _showSnack(vm.engineError ?? cleared);
-                              }),
-                            );
-                          } else {
+                        IconButton(
+                          visualDensity: VisualDensity.compact,
+                          icon: Icon(
+                            isDark
+                                ? Icons.light_mode_outlined
+                                : Icons.dark_mode_outlined,
+                            size: 20,
+                          ),
+                          tooltip: isDark
+                              ? context.tr('Light theme', 'Mode clair', '浅色主题')
+                              : context.tr('Dark theme', 'Mode sombre', '深色主题'),
+                          onPressed: () {
+                            HapticFeedback.selectionClick();
                             vm.toggleTheme(
                               isDark ? Brightness.dark : Brightness.light,
                             );
-                          }
-                        },
-                        itemBuilder: (_) => [
-                          PopupMenuItem(
-                            value: 'bench',
-                            child: Row(
-                              children: const [
-                                Icon(Icons.speed_rounded, size: 18),
-                                SizedBox(width: 10),
-                                Text('Benchmark'),
-                              ],
-                            ),
+                          },
+                        ),
+                        IconButton(
+                          visualDensity: VisualDensity.compact,
+                          icon: const Icon(Icons.edit_note_rounded, size: 23),
+                          tooltip: context.tr(
+                            'New chat',
+                            'Nouvelle discussion',
+                            '新建对话',
                           ),
-                          if (vm.nativeAvailable)
+                          onPressed:
+                              vm.messages.isEmpty && vm.attachments.isEmpty
+                              ? null
+                              : () {
+                                  _cancelSpeech();
+                                  vm.clearChat();
+                                  _promptCtrl.clear();
+                                },
+                        ),
+                        IconButton(
+                          visualDensity: VisualDensity.compact,
+                          onPressed: _openSettings,
+                          tooltip: context.tr('Settings', 'Réglages', '设置'),
+                          icon: const Icon(Icons.tune_rounded, size: 21),
+                        ),
+                        PopupMenuButton<String>(
+                          tooltip: context.tr(
+                            'More options',
+                            'Plus d’options',
+                            '更多选项',
+                          ),
+                          icon: const Icon(Icons.more_horiz_rounded, size: 22),
+                          onSelected: (option) {
+                            if (option == 'bench') {
+                              _openBench();
+                            } else if (option == 'cache') {
+                              final cleared = context.tr(
+                                'Chat cache cleared',
+                                'Cache du chat purgé',
+                                '对话缓存已清除',
+                              );
+                              unawaited(
+                                vm.purgeContextCache().then((_) {
+                                  if (!mounted) return;
+                                  _showSnack(vm.engineError ?? cleared);
+                                }),
+                              );
+                            } else {
+                              vm.toggleTheme(
+                                isDark ? Brightness.dark : Brightness.light,
+                              );
+                            }
+                          },
+                          itemBuilder: (_) => [
                             PopupMenuItem(
-                              value: 'cache',
-                              enabled: vm.canPurgeContext,
+                              value: 'bench',
                               child: Row(
                                 children: [
-                                  const Icon(
-                                    Icons.cleaning_services_outlined,
+                                  const Icon(Icons.speed_rounded, size: 18),
+                                  const SizedBox(width: 10),
+                                  Text(
+                                    context.tr(
+                                      'Benchmark',
+                                      'Benchmark',
+                                      '基准测试',
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                            if (vm.nativeAvailable)
+                              PopupMenuItem(
+                                value: 'cache',
+                                enabled: vm.canPurgeContext,
+                                child: Row(
+                                  children: [
+                                    const Icon(
+                                      Icons.cleaning_services_outlined,
+                                      size: 18,
+                                    ),
+                                    const SizedBox(width: 10),
+                                    Text(
+                                      context.tr(
+                                        'Clear chat cache',
+                                        'Purger le cache du chat',
+                                        '清除对话缓存',
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            PopupMenuItem(
+                              value: 'theme',
+                              child: Row(
+                                children: [
+                                  Icon(
+                                    isDark
+                                        ? Icons.light_mode_outlined
+                                        : Icons.dark_mode_outlined,
                                     size: 18,
                                   ),
                                   const SizedBox(width: 10),
                                   Text(
-                                    context.tr(
-                                      'Clear chat cache',
-                                      'Purger le cache du chat',
-                                    ),
+                                    isDark
+                                        ? context.tr(
+                                            'Light theme',
+                                            'Mode clair',
+                                            '浅色主题',
+                                          )
+                                        : context.tr(
+                                            'Dark theme',
+                                            'Mode sombre',
+                                            '深色主题',
+                                          ),
                                   ),
-                                ],
-                              ),
-                            ),
-                          PopupMenuItem(
-                            value: 'theme',
-                            child: Row(
-                              children: [
-                                Icon(
-                                  isDark
-                                      ? Icons.light_mode_outlined
-                                      : Icons.dark_mode_outlined,
-                                  size: 18,
-                                ),
-                                const SizedBox(width: 10),
-                                Text(
-                                  isDark
-                                      ? context.tr('Light theme', 'Mode clair')
-                                      : context.tr('Dark theme', 'Mode sombre'),
-                                ),
-                              ],
-                            ),
-                          ),
-                        ],
-                      ),
-                    ],
-                  ),
-                ),
-                // Whisper-thin top separator
-                Container(
-                  height: 0.6,
-                  color: qc.border.withValues(alpha: 0.55),
-                ),
-                // Spacious transcript viewport
-                Expanded(
-                  child: vm.messages.isEmpty
-                      ? _EmptyWelcome(
-                          onChooseModel: vm.canSend ? null : _openModels,
-                          onSelectPrompt: (p) {
-                            _promptCtrl.text = p;
-                            setState(() {});
-                          },
-                        )
-                      : ListView.separated(
-                          controller: _scrollCtrl,
-                          padding: const EdgeInsets.fromLTRB(16, 16, 16, 20),
-                          itemCount: vm.messages.length,
-                          separatorBuilder: (_, _) =>
-                              const SizedBox(height: 18),
-                          itemBuilder: (context, index) => _MessageTile(
-                            message: vm.messages[index],
-                            prefillProgress: vm.prefillProgress,
-                            isSearchingWeb:
-                                index == vm.messages.length - 1 &&
-                                vm.isSearchingWeb,
-                            onExport: () =>
-                                _showExportSheet(vm.messages[index].text),
-                            onExportCode: (lang, code) => _exportDeliverable(
-                              format: 'code',
-                              title: 'tarkh-$lang',
-                              content: code,
-                              language: lang,
-                            ),
-                            onRegenerate:
-                                index == vm.messages.length - 1 &&
-                                    vm.canRegenerate
-                                ? () => unawaited(vm.regenerateLast())
-                                : null,
-                          ),
-                        ),
-                ),
-                // Floating minimalist Apple/ChatGPT pill composer
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(12, 4, 12, 10),
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      if (vm.attachments.isNotEmpty) ...[
-                        SizedBox(
-                          height: 38,
-                          child: ListView.separated(
-                            scrollDirection: Axis.horizontal,
-                            itemCount: vm.attachments.length,
-                            separatorBuilder: (_, _) =>
-                                const SizedBox(width: 6),
-                            itemBuilder: (context, idx) {
-                              final file = vm.attachments[idx];
-                              return Chip(
-                                visualDensity: VisualDensity.compact,
-                                avatar: file.bytes != null
-                                    ? ClipRRect(
-                                        borderRadius: BorderRadius.circular(4),
-                                        child: Image.memory(
-                                          file.bytes!,
-                                          width: 20,
-                                          height: 20,
-                                          fit: BoxFit.cover,
-                                        ),
-                                      )
-                                    : const Icon(
-                                        Icons.description_outlined,
-                                        size: 15,
-                                      ),
-                                label: Text(
-                                  file.name,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: const TextStyle(fontSize: 12),
-                                ),
-                                onDeleted: () => vm.removeAttachmentAt(idx),
-                              );
-                            },
-                          ),
-                        ),
-                        const SizedBox(height: 6),
-                      ],
-                      Container(
-                        decoration: BoxDecoration(
-                          color: qc.surfaceElevated,
-                          borderRadius: BorderRadius.circular(26),
-                          border: Border.all(
-                            color: _dictating
-                                ? qc.err.withValues(alpha: 0.7)
-                                : qc.border,
-                          ),
-                          boxShadow: isDark
-                              ? null
-                              : [
-                                  BoxShadow(
-                                    color: Colors.black.withValues(alpha: 0.05),
-                                    blurRadius: 16,
-                                    offset: const Offset(0, 4),
-                                  ),
-                                ],
-                        ),
-                        child: Column(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            TextField(
-                              controller: _promptCtrl,
-                              readOnly: _dictating,
-                              minLines: 1,
-                              maxLines: 5,
-                              textCapitalization: TextCapitalization.sentences,
-                              style: const TextStyle(
-                                fontSize: 15.5,
-                                height: 1.4,
-                              ),
-                              decoration: InputDecoration(
-                                hintText: _dictating
-                                    ? context.tr('Listening…', 'Écoute…')
-                                    : context.tr(
-                                        'Message Tarkh…',
-                                        'Message à Tarkh…',
-                                      ),
-                                hintStyle: TextStyle(
-                                  color: qc.mutedText.withValues(alpha: 0.85),
-                                ),
-                                filled: false,
-                                border: InputBorder.none,
-                                enabledBorder: InputBorder.none,
-                                focusedBorder: InputBorder.none,
-                                isDense: true,
-                                contentPadding: const EdgeInsets.fromLTRB(
-                                  16,
-                                  12,
-                                  16,
-                                  4,
-                                ),
-                              ),
-                            ),
-                            Padding(
-                              padding: const EdgeInsets.fromLTRB(8, 2, 8, 7),
-                              child: Row(
-                                children: [
-                                  _ComposerCircleIcon(
-                                    tooltip: context.tr('Attach', 'Joindre'),
-                                    icon: Icons.add_rounded,
-                                    onTap: _showAttachPicker,
-                                  ),
-                                  const SizedBox(width: 6),
-                                  Expanded(
-                                    child: SingleChildScrollView(
-                                      scrollDirection: Axis.horizontal,
-                                      child: Row(
-                                        mainAxisSize: MainAxisSize.min,
-                                        children: [
-                                          _ComposerToggle(
-                                            label:
-                                                'Think : ${s.think ? 'on' : 'off'}',
-                                            icon: Icons.auto_awesome_rounded,
-                                            active: s.think,
-                                            onTap: () {
-                                              HapticFeedback.selectionClick();
-                                              vm.updateSettings(
-                                                s.copyWith(think: !s.think),
-                                              );
-                                            },
-                                          ),
-                                          const SizedBox(width: 6),
-                                          _ComposerToggle(
-                                            label: 'Web',
-                                            icon: Icons.public_rounded,
-                                            active: s.webSearch,
-                                            onTap: () {
-                                              HapticFeedback.selectionClick();
-                                              vm.updateSettings(
-                                                s.copyWith(
-                                                  webSearch: !s.webSearch,
-                                                ),
-                                              );
-                                            },
-                                          ),
-                                        ],
-                                      ),
-                                    ),
-                                  ),
-                                  const SizedBox(width: 6),
-                                  if (NativeEngine.isAndroid) ...[
-                                    Tooltip(
-                                      message: _dictating
-                                          ? context.tr(
-                                              'Stop dictation',
-                                              'Arrêter la dictée',
-                                            )
-                                          : context.tr(
-                                              'Dictate a message',
-                                              'Dicter un message',
-                                            ),
-                                      child: InkWell(
-                                        onTap: _speechStopping
-                                            ? null
-                                            : _toggleSpeech,
-                                        borderRadius: BorderRadius.circular(99),
-                                        child: Container(
-                                          width: 34,
-                                          height: 34,
-                                          decoration: BoxDecoration(
-                                            shape: BoxShape.circle,
-                                            color: _dictating
-                                                ? qc.err.withValues(alpha: 0.16)
-                                                : Colors.transparent,
-                                          ),
-                                          child: Icon(
-                                            _dictating
-                                                ? Icons.stop_circle_outlined
-                                                : Icons.mic_none_rounded,
-                                            size: 20,
-                                            color: _dictating
-                                                ? qc.err
-                                                : qc.mutedText,
-                                          ),
-                                        ),
-                                      ),
-                                    ),
-                                    const SizedBox(width: 4),
-                                  ],
-                                  if (vm.isGenerating)
-                                    Tooltip(
-                                      message: context.tr('Stop', 'Arrêter'),
-                                      child: InkWell(
-                                        onTap: vm.stopGeneration,
-                                        borderRadius: BorderRadius.circular(99),
-                                        child: Container(
-                                          width: 36,
-                                          height: 36,
-                                          decoration: BoxDecoration(
-                                            shape: BoxShape.circle,
-                                            color: qc.err.withValues(
-                                              alpha: 0.16,
-                                            ),
-                                            border: Border.all(color: qc.err),
-                                          ),
-                                          child: Icon(
-                                            Icons.stop_rounded,
-                                            size: 19,
-                                            color: qc.err,
-                                          ),
-                                        ),
-                                      ),
-                                    )
-                                  else
-                                    _SendCircleButton(
-                                      tooltip: context.tr('Send', 'Envoyer'),
-                                      enabled: vm.canSend && !_dictating,
-                                      onTap: _submit,
-                                    ),
                                 ],
                               ),
                             ),
                           ],
                         ),
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
-                ),
-              ],
+                  // Whisper-thin top separator
+                  Container(
+                    height: 0.6,
+                    color: qc.border.withValues(alpha: 0.55),
+                  ),
+                  // Spacious transcript viewport
+                  Expanded(
+                    child: vm.messages.isEmpty
+                        ? _EmptyWelcome(
+                            onChooseModel: vm.canSend ? null : _openModels,
+                            onSelectPrompt: (p) {
+                              _promptCtrl.text = p;
+                              setState(() {});
+                            },
+                          )
+                        : ListView.separated(
+                            controller: _scrollCtrl,
+                            padding: const EdgeInsets.fromLTRB(16, 16, 16, 20),
+                            itemCount: vm.messages.length,
+                            separatorBuilder: (_, _) =>
+                                const SizedBox(height: 18),
+                            itemBuilder: (context, index) => _MessageTile(
+                              message: vm.messages[index],
+                              prefillProgress: vm.prefillProgress,
+                              isSearchingWeb:
+                                  index == vm.messages.length - 1 &&
+                                  vm.isSearchingWeb,
+                              onExport: () =>
+                                  _showExportSheet(vm.messages[index].text),
+                              onExportCode: (lang, code) => _exportDeliverable(
+                                format: 'code',
+                                title: 'tarkh-$lang',
+                                content: code,
+                                language: lang,
+                              ),
+                              onRegenerate:
+                                  index == vm.messages.length - 1 &&
+                                      vm.canRegenerate
+                                  ? () => unawaited(vm.regenerateLast())
+                                  : null,
+                            ),
+                          ),
+                  ),
+                  // Floating minimalist Apple/ChatGPT pill composer
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(12, 4, 12, 10),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        if (vm.attachments.isNotEmpty) ...[
+                          SizedBox(
+                            height: 38,
+                            child: ListView.separated(
+                              scrollDirection: Axis.horizontal,
+                              itemCount: vm.attachments.length,
+                              separatorBuilder: (_, _) =>
+                                  const SizedBox(width: 6),
+                              itemBuilder: (context, idx) {
+                                final file = vm.attachments[idx];
+                                return Chip(
+                                  visualDensity: VisualDensity.compact,
+                                  avatar: file.bytes != null
+                                      ? ClipRRect(
+                                          borderRadius: BorderRadius.circular(
+                                            4,
+                                          ),
+                                          child: Image.memory(
+                                            file.bytes!,
+                                            width: 20,
+                                            height: 20,
+                                            fit: BoxFit.cover,
+                                          ),
+                                        )
+                                      : const Icon(
+                                          Icons.description_outlined,
+                                          size: 15,
+                                        ),
+                                  label: Text(
+                                    file.name,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: const TextStyle(fontSize: 12),
+                                  ),
+                                  onDeleted: () => vm.removeAttachmentAt(idx),
+                                );
+                              },
+                            ),
+                          ),
+                          const SizedBox(height: 6),
+                        ],
+                        Container(
+                          decoration: BoxDecoration(
+                            color: qc.surfaceElevated,
+                            borderRadius: BorderRadius.circular(26),
+                            border: Border.all(
+                              color: _dictating
+                                  ? qc.err.withValues(alpha: 0.7)
+                                  : qc.border,
+                            ),
+                            boxShadow: isDark
+                                ? null
+                                : [
+                                    BoxShadow(
+                                      color: Colors.black.withValues(
+                                        alpha: 0.05,
+                                      ),
+                                      blurRadius: 16,
+                                      offset: const Offset(0, 4),
+                                    ),
+                                  ],
+                          ),
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              TextField(
+                                controller: _promptCtrl,
+                                readOnly: _dictating,
+                                minLines: 1,
+                                maxLines: 5,
+                                textCapitalization:
+                                    TextCapitalization.sentences,
+                                style: const TextStyle(
+                                  fontSize: 15.5,
+                                  height: 1.4,
+                                ),
+                                decoration: InputDecoration(
+                                  hintText: _dictating
+                                      ? context.tr(
+                                          'Listening…',
+                                          'Écoute…',
+                                          '正在聆听…',
+                                        )
+                                      : context.tr(
+                                          'Message Tarkh…',
+                                          'Message à Tarkh…',
+                                          '向 Tarkh 发送消息…',
+                                        ),
+                                  hintStyle: TextStyle(
+                                    color: qc.mutedText.withValues(alpha: 0.85),
+                                  ),
+                                  filled: false,
+                                  border: InputBorder.none,
+                                  enabledBorder: InputBorder.none,
+                                  focusedBorder: InputBorder.none,
+                                  isDense: true,
+                                  contentPadding: const EdgeInsets.fromLTRB(
+                                    16,
+                                    12,
+                                    16,
+                                    4,
+                                  ),
+                                ),
+                              ),
+                              Padding(
+                                padding: const EdgeInsets.fromLTRB(8, 2, 8, 7),
+                                child: Row(
+                                  children: [
+                                    _ComposerCircleIcon(
+                                      tooltip: context.tr(
+                                        'Attach',
+                                        'Joindre',
+                                        '添加附件',
+                                      ),
+                                      icon: Icons.add_rounded,
+                                      onTap: _showAttachPicker,
+                                    ),
+                                    const SizedBox(width: 6),
+                                    Expanded(
+                                      child: SingleChildScrollView(
+                                        scrollDirection: Axis.horizontal,
+                                        child: Row(
+                                          mainAxisSize: MainAxisSize.min,
+                                          children: [
+                                            _ComposerToggle(
+                                              label: context.tr(
+                                                'Think: ${s.think ? 'on' : 'off'}',
+                                                'Think : ${s.think ? 'on' : 'off'}',
+                                                '思考：${s.think ? '开' : '关'}',
+                                              ),
+                                              icon: Icons.auto_awesome_rounded,
+                                              active: s.think,
+                                              onTap: () {
+                                                HapticFeedback.selectionClick();
+                                                vm.updateSettings(
+                                                  s.copyWith(think: !s.think),
+                                                );
+                                              },
+                                            ),
+                                            const SizedBox(width: 6),
+                                            _ComposerToggle(
+                                              label: context.tr(
+                                                'Web',
+                                                'Web',
+                                                '联网',
+                                              ),
+                                              icon: Icons.public_rounded,
+                                              active: s.webSearch,
+                                              onTap: () {
+                                                HapticFeedback.selectionClick();
+                                                vm.updateSettings(
+                                                  s.copyWith(
+                                                    webSearch: !s.webSearch,
+                                                  ),
+                                                );
+                                              },
+                                            ),
+                                          ],
+                                        ),
+                                      ),
+                                    ),
+                                    const SizedBox(width: 6),
+                                    if (NativeEngine.isAndroid) ...[
+                                      Tooltip(
+                                        message: _dictating
+                                            ? context.tr(
+                                                'Stop dictation',
+                                                'Arrêter la dictée',
+                                                '停止语音输入',
+                                              )
+                                            : context.tr(
+                                                'Dictate a message',
+                                                'Dicter un message',
+                                                '语音输入',
+                                              ),
+                                        child: InkWell(
+                                          onTap: _speechStopping
+                                              ? null
+                                              : _toggleSpeech,
+                                          borderRadius: BorderRadius.circular(
+                                            99,
+                                          ),
+                                          child: Container(
+                                            width: 34,
+                                            height: 34,
+                                            decoration: BoxDecoration(
+                                              shape: BoxShape.circle,
+                                              color: _dictating
+                                                  ? qc.err.withValues(
+                                                      alpha: 0.16,
+                                                    )
+                                                  : Colors.transparent,
+                                            ),
+                                            child: Icon(
+                                              _dictating
+                                                  ? Icons.stop_circle_outlined
+                                                  : Icons.mic_none_rounded,
+                                              size: 20,
+                                              color: _dictating
+                                                  ? qc.err
+                                                  : qc.mutedText,
+                                            ),
+                                          ),
+                                        ),
+                                      ),
+                                      const SizedBox(width: 4),
+                                    ],
+                                    if (vm.isGenerating)
+                                      Tooltip(
+                                        message: context.tr(
+                                          'Stop',
+                                          'Arrêter',
+                                          '停止',
+                                        ),
+                                        child: InkWell(
+                                          onTap: vm.stopGeneration,
+                                          borderRadius: BorderRadius.circular(
+                                            99,
+                                          ),
+                                          child: Container(
+                                            width: 36,
+                                            height: 36,
+                                            decoration: BoxDecoration(
+                                              shape: BoxShape.circle,
+                                              color: qc.err.withValues(
+                                                alpha: 0.16,
+                                              ),
+                                              border: Border.all(color: qc.err),
+                                            ),
+                                            child: Icon(
+                                              Icons.stop_rounded,
+                                              size: 19,
+                                              color: qc.err,
+                                            ),
+                                          ),
+                                        ),
+                                      )
+                                    else
+                                      _SendCircleButton(
+                                        tooltip: context.tr(
+                                          'Send',
+                                          'Envoyer',
+                                          '发送',
+                                        ),
+                                        enabled: vm.canSend && !_dictating,
+                                        onTap: _submit,
+                                      ),
+                                  ],
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
             ),
           ),
-        ),
         );
       },
     );
@@ -1055,7 +1151,11 @@ class _ChatScreenState extends State<ChatScreen> {
 }
 
 class _TarkhAvatar extends StatelessWidget {
-  const _TarkhAvatar({required this.size, required this.radius, this.glow = false});
+  const _TarkhAvatar({
+    required this.size,
+    required this.radius,
+    this.glow = false,
+  });
 
   final double size;
   final double radius;
@@ -1170,11 +1270,7 @@ class _ComposerToggle extends StatelessWidget {
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(
-              icon,
-              size: 14,
-              color: active ? primary : qc.mutedText,
-            ),
+            Icon(icon, size: 14, color: active ? primary : qc.mutedText),
             const SizedBox(width: 5),
             Text(
               label,
@@ -1183,9 +1279,8 @@ class _ComposerToggle extends StatelessWidget {
                 fontWeight: FontWeight.w600,
                 color: active
                     ? primary
-                    : Theme.of(context).colorScheme.onSurface.withValues(
-                        alpha: 0.78,
-                      ),
+                    : Theme.of(context).colorScheme.onSurface
+                          .withValues(alpha: 0.78),
               ),
             ),
           ],
@@ -1259,32 +1354,44 @@ class _EmptyWelcome extends StatelessWidget {
   ) => [
     (
       icon: Icons.memory_rounded,
-      title: context.tr('GGUF quantization', 'Quantification GGUF'),
+      title: context.tr('GGUF quantization', 'Quantification GGUF', 'GGUF 量化'),
       sub: context.tr(
         'Clear explanation in five points',
         'Explication claire en 5 points',
+        '用五点讲清原理',
       ),
       prompt: context.tr(
         'Explain how Q4_K_M quantization works in a GGUF model in five simple points.',
         'Explique en 5 points simples comment fonctionne la quantification Q4_K_M d’un modèle GGUF.',
+        '请用五个简单要点解释 GGUF 模型中的 Q4_K_M 量化原理。',
       ),
     ),
     (
       icon: Icons.code_rounded,
-      title: context.tr('Quick Python script', 'Script Python rapide'),
-      sub: context.tr('Readable, commented code', 'Code propre et commenté'),
+      title: context.tr(
+        'Quick Python script',
+        'Script Python rapide',
+        '快速编写 Python 脚本',
+      ),
+      sub: context.tr(
+        'Readable, commented code',
+        'Code propre et commenté',
+        '清晰易读、带有注释的代码',
+      ),
       prompt: context.tr(
         'Write a concise Python function to parse JSONL logs and summarize p50 and p95 latency.',
         'Écris une fonction Python concise pour parser des logs JSONL et résumer les latences p50/p95.',
+        '请编写一个简洁的 Python 函数，解析 JSONL 日志并汇总 p50 和 p95 延迟。',
       ),
     ),
     (
       icon: Icons.psychology_outlined,
-      title: context.tr('Reasoning test', 'Test de raisonnement'),
-      sub: context.tr('Try thinking mode', 'Évaluer le mode think'),
+      title: context.tr('Reasoning test', 'Test de raisonnement', '推理测试'),
+      sub: context.tr('Try thinking mode', 'Évaluer le mode think', '体验深度思考'),
       prompt: context.tr(
         'Three switches control three bulbs in a closed room. Explain how to match each switch to its bulb in a single visit.',
         'Résous ce casse-tête étape par étape : trois interrupteurs commandent trois ampoules dans une pièce fermée. Comment savoir lequel va avec laquelle en un seul passage ?',
+        '三个开关控制密闭房间里的三盏灯。请解释如何只进入房间一次，就确定每个开关对应哪盏灯。',
       ),
     ),
   ];
@@ -1306,7 +1413,11 @@ class _EmptyWelcome extends StatelessWidget {
               const _TarkhAvatar(size: 64, radius: 18, glow: true),
               const SizedBox(height: 18),
               Text(
-                context.tr('How can I help?', 'Comment puis-je t’aider ?'),
+                context.tr(
+                  'How can I help?',
+                  'Comment puis-je t’aider ?',
+                  '有什么可以帮你？',
+                ),
                 textAlign: TextAlign.center,
                 style: const TextStyle(
                   fontSize: 22,
@@ -1320,10 +1431,12 @@ class _EmptyWelcome extends StatelessWidget {
                     ? context.tr(
                         'Private on-device AI · Ready to chat',
                         'IA locale et privée · Prête à discuter',
+                        '私密的设备端 AI · 随时开始对话',
                       )
                     : context.tr(
                         'Load a local model or connect an OpenAI server.',
                         'Chargez un modèle local ou connectez un serveur.',
+                        '加载本地模型或连接 OpenAI 兼容服务器。',
                       ),
                 textAlign: TextAlign.center,
                 style: TextStyle(fontSize: 13.5, color: qc.mutedText),
@@ -1343,7 +1456,7 @@ class _EmptyWelcome extends StatelessWidget {
                   onPressed: onChooseModel,
                   icon: const Icon(Icons.memory_rounded, size: 19),
                   label: Text(
-                    context.tr('Choose a model', 'Choisir un modèle'),
+                    context.tr('Choose a model', 'Choisir un modèle', '选择模型'),
                   ),
                 ),
               if (onChooseModel == null)
@@ -1443,8 +1556,10 @@ class _MessageTile extends StatelessWidget {
     final isUser = message.role == ChatRole.user;
 
     if (isUser) {
-      final maxBubbleWidth =
-          (MediaQuery.sizeOf(context).width * 0.80).clamp(240.0, 440.0);
+      final maxBubbleWidth = (MediaQuery.sizeOf(context).width * 0.80).clamp(
+        240.0,
+        440.0,
+      );
       return Align(
         alignment: Alignment.centerRight,
         child: Container(
@@ -1504,7 +1619,7 @@ class _MessageTile extends StatelessWidget {
               ],
               Text(
                 message.text.isEmpty
-                    ? context.tr('(attachment)', '(pièce jointe)')
+                    ? context.tr('(attachment)', '(pièce jointe)', '（附件）')
                     : message.text,
                 style: TextStyle(
                   color: qc.userBubbleText,
@@ -1542,6 +1657,7 @@ class _MessageTile extends StatelessWidget {
                   context.tr(
                     'Web search · ${message.webSources.length} sources',
                     'Recherche Web · ${message.webSources.length} sources',
+                    '联网搜索 · ${message.webSources.length} 个来源',
                   ),
                   style: TextStyle(
                     fontSize: 12.5,
@@ -1563,6 +1679,7 @@ class _MessageTile extends StatelessWidget {
                               context.tr(
                                 'Source URL copied',
                                 'URL de la source copiée',
+                                '来源链接已复制',
                               ),
                             ),
                             duration: const Duration(seconds: 2),
@@ -1663,10 +1780,12 @@ class _MessageTile extends StatelessWidget {
                       ? context.tr(
                           'Reasoning in progress (${message.reasoning.length} chars)',
                           'Raisonnement en cours (${message.reasoning.length} car.)',
+                          '正在推理（${message.reasoning.length} 字符）',
                         )
                       : context.tr(
                           'Reasoning (${message.reasoning.length} chars)',
                           'Raisonnement (${message.reasoning.length} car.)',
+                          '推理过程（${message.reasoning.length} 字符）',
                         ),
                   style: TextStyle(
                     fontSize: 12.5,
@@ -1714,6 +1833,7 @@ class _MessageTile extends StatelessWidget {
                         ? context.tr(
                             'Searching the web…',
                             'Recherche sur le web…',
+                            '正在搜索网络…',
                           )
                         : switch (prefillProgress) {
                             (processed: final processed, total: final total)
@@ -1721,11 +1841,9 @@ class _MessageTile extends StatelessWidget {
                               context.tr(
                                 'Prefill $processed / $total tokens',
                                 'Préremplissage $processed / $total tokens',
+                                '预填充 $processed / $total 个词元',
                               ),
-                            _ => context.tr(
-                              'Thinking…',
-                              'Réflexion…',
-                            ),
+                            _ => context.tr('Thinking…', 'Réflexion…', '正在思考…'),
                           },
                     style: TextStyle(fontSize: 14, color: qc.mutedText),
                   ),
@@ -1734,10 +1852,7 @@ class _MessageTile extends StatelessWidget {
             ),
           )
         else if (message.text.isNotEmpty)
-          QuantaMarkdownView(
-            text: message.text,
-            onExportCode: onExportCode,
-          ),
+          QuantaMarkdownView(text: message.text, onExportCode: onExportCode),
       ],
     );
 
@@ -1794,13 +1909,17 @@ class _MessageTile extends StatelessWidget {
                 if (!message.isError && message.text.isNotEmpty) ...[
                   _MessageAction(
                     icon: Icons.copy_rounded,
-                    label: context.tr('Copy', 'Copier'),
+                    label: context.tr('Copy', 'Copier', '复制'),
                     onTap: () {
                       Clipboard.setData(ClipboardData(text: message.text));
                       ScaffoldMessenger.of(context).showSnackBar(
                         SnackBar(
                           content: Text(
-                            context.tr('Response copied', 'Réponse copiée'),
+                            context.tr(
+                              'Response copied',
+                              'Réponse copiée',
+                              '回复已复制',
+                            ),
                           ),
                         ),
                       );
@@ -1809,7 +1928,7 @@ class _MessageTile extends StatelessWidget {
                   if (onExport != null)
                     _MessageAction(
                       icon: Icons.ios_share_rounded,
-                      label: context.tr('Export', 'Exporter'),
+                      label: context.tr('Export', 'Exporter', '导出'),
                       accent: true,
                       onTap: onExport!,
                     ),
@@ -1817,7 +1936,7 @@ class _MessageTile extends StatelessWidget {
                 if (onRegenerate != null)
                   _MessageAction(
                     icon: Icons.refresh_rounded,
-                    label: context.tr('Regenerate', 'Régénérer'),
+                    label: context.tr('Regenerate', 'Régénérer', '重新生成'),
                     onTap: onRegenerate!,
                   ),
               ],

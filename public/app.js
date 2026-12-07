@@ -1,3 +1,4 @@
+const EFFORT_LABELS = {none: "关闭", minimal: "极低", low: "低", medium: "中", high: "高", xhigh: "极高", max: "最高"};
 import { buildChatRequest, MAX_UPLOAD_BYTES } from "/lib/chat-request.js";
 import { measureThroughput, parseLlamaBench } from "/lib/benchmark.js";
 import { authHeaders, exposurePolicy, uiExposureLines } from "/lib/exposure.js";
@@ -88,8 +89,8 @@ function paintQuickBar() {
   const think = $("think").checked;
   const effort = $("effort").value;
   $("quick-think").classList.toggle("active", think);
-  $("quick-think-val").textContent = think ? "on" : "off";
-  $("quick-effort-val").textContent = think ? effort : "none";
+  $("quick-think-val").textContent = think ? "开" : "关";
+  $("quick-effort-val").textContent = EFFORT_LABELS[think ? effort : "none"] ?? effort;
   $("quick-tokens-val").textContent = $("max-tokens").value;
   $("quick-temp-val").textContent = $("temperature").value;
 
@@ -110,10 +111,10 @@ function paintPolicy() {
 
   const badge = $("key-badge");
   if (current.keyRequired) {
-    badge.textContent = current.allowed ? "Clé active" : "Clé requise";
+    badge.textContent = current.allowed ? "密钥已启用" : "需要密钥";
     badge.classList.toggle("warn", !current.allowed);
   } else {
-    badge.textContent = "Local";
+    badge.textContent = "本机";
     badge.classList.remove("warn");
   }
   if (!current.allowed) {
@@ -141,16 +142,16 @@ function autoResizePrompt() {
 }
 
 function formatBytes(bytes) {
-  if (bytes < 1024) return `${bytes} o`;
-  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} Kio`;
-  return `${(bytes / (1024 * 1024)).toFixed(1)} Mio`;
+  if (bytes < 1024) return `${bytes} 字节`;
+  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KiB`;
+  return `${(bytes / (1024 * 1024)).toFixed(1)} MiB`;
 }
 
-function copyText(text, label = "Copié dans le presse-papiers") {
+function copyText(text, label = "已复制到剪贴板") {
   if (!text) return;
   navigator.clipboard?.writeText(text).then(
     () => showToast(label),
-    () => showToast("Copie impossible"),
+    () => showToast("无法复制"),
   );
 }
 
@@ -220,9 +221,9 @@ function renderMarkdown(container, markdown) {
       const copyBtn = document.createElement("button");
       copyBtn.type = "button";
       copyBtn.className = "code-copy";
-      copyBtn.textContent = "Copier";
+      copyBtn.textContent = "复制";
       const codeContent = codeLines.join("\n");
-      copyBtn.addEventListener("click", () => copyText(codeContent, "Code copié"));
+      copyBtn.addEventListener("click", () => copyText(codeContent, "代码已复制"));
       head.append(langSpan, copyBtn);
       const pre = document.createElement("pre");
       const code = document.createElement("code");
@@ -337,10 +338,10 @@ function restoreEmptyState() {
   tpl.className = "empty-card";
   tpl.innerHTML = "";
   const h2 = document.createElement("h2");
-  h2.textContent = "Nouvelle discussion prête";
+  h2.textContent = "新对话已就绪";
   const p = document.createElement("p");
   p.className = "empty";
-  p.textContent = "Écris pour essayer la recette. Une image part en vision. Un texte joint est lu avec le message.";
+  p.textContent = "发送消息即可开始测试。图像交给视觉模型处理，文本附件随消息一起读取。";
   tpl.append(h2, p);
   $("transcript").replaceChildren(tpl);
   $("clear-chat").disabled = true;
@@ -391,7 +392,7 @@ function addUserMessage(text, files) {
     p.textContent = text;
     bubble.appendChild(p);
   } else if (images.length === 0 && docs.length === 0) {
-    bubble.textContent = "(message vide)";
+    bubble.textContent = "（空消息）";
   }
 
   wrap.appendChild(bubble);
@@ -437,7 +438,7 @@ function createAssistantMessage() {
           thinkDetails.className = "thinking-box";
           if (isStreaming) thinkDetails.open = true;
           const summary = document.createElement("summary");
-          summary.textContent = "Raisonnement";
+          summary.textContent = "推理过程";
           thinkBody = document.createElement("div");
           thinkBody.className = "thinking-body";
           thinkDetails.append(summary, thinkBody);
@@ -445,8 +446,8 @@ function createAssistantMessage() {
         }
         thinkBody.textContent = reasoning;
         thinkDetails.querySelector("summary").textContent = isStreaming
-          ? `Raisonnement en cours (${reasoning.length} car.)`
-          : `Raisonnement (${reasoning.length} car.)`;
+          ? `正在推理（${reasoning.length} 字符）`
+          : `推理过程（${reasoning.length} 字符）`;
       }
 
       if (content) {
@@ -469,7 +470,7 @@ function createAssistantMessage() {
       } else if (!bubble.textContent.trim()) {
         const p = document.createElement("p");
         p.style.margin = "0";
-        p.textContent = "(réponse vide)";
+        p.textContent = "（空响应）";
         bubble.appendChild(p);
       }
 
@@ -484,8 +485,8 @@ function createAssistantMessage() {
         const copyBtn = document.createElement("button");
         copyBtn.type = "button";
         copyBtn.className = "msg-copy";
-        copyBtn.textContent = "Copier";
-        copyBtn.addEventListener("click", () => copyText(finalText, "Réponse copiée"));
+        copyBtn.textContent = "复制";
+        copyBtn.addEventListener("click", () => copyText(finalText, "回复已复制"));
         meta.appendChild(copyBtn);
       }
       scrollTranscript();
@@ -496,11 +497,11 @@ function createAssistantMessage() {
 function readFile(file) {
   return new Promise((resolve, reject) => {
     if (file.size > MAX_UPLOAD_BYTES) {
-      reject(new Error(`fichier trop lourd (max ${MAX_UPLOAD_BYTES} octets): ${file.name}`));
+      reject(new Error(`文件过大（最大 ${MAX_UPLOAD_BYTES} 字节）： ${file.name}`));
       return;
     }
     const reader = new FileReader();
-    reader.onerror = () => reject(new Error(`lecture impossible: ${file.name}`));
+    reader.onerror = () => reject(new Error(`无法读取： ${file.name}`));
     if (file.type.startsWith("image/")) {
       reader.onload = () => resolve({
         name: file.name,
@@ -545,8 +546,8 @@ function paintFiles() {
     const remove = document.createElement("button");
     remove.type = "button";
     remove.className = "chip-remove";
-    remove.title = "Retirer";
-    remove.setAttribute("aria-label", `Retirer ${file.name}`);
+    remove.title = "移除";
+    remove.setAttribute("aria-label", `移除 ${file.name}`);
     remove.textContent = "×";
     remove.addEventListener("click", () => {
       attachments.splice(index, 1);
@@ -576,7 +577,7 @@ async function refreshModel() {
   const pill = $("status-pill");
   if (!current.allowed) {
     pill.dataset.state = "locked";
-    $("model-name").textContent = "clé requise";
+    $("model-name").textContent = "需要密钥";
     return;
   }
   pill.classList.add("spinning");
@@ -587,16 +588,16 @@ async function refreshModel() {
     });
     if (!response.ok) {
       pill.dataset.state = "offline";
-      $("model-name").textContent = `erreur HTTP ${response.status}`;
+      $("model-name").textContent = `HTTP 错误 ${response.status}`;
       return;
     }
     const json = await response.json();
     const id = json.data && json.data[0] && json.data[0].id;
     pill.dataset.state = "connected";
-    $("model-name").textContent = id || "moteur connecté";
+    $("model-name").textContent = id || "引擎已连接";
   } catch {
     pill.dataset.state = "offline";
-    $("model-name").textContent = "moteur injoignable";
+    $("model-name").textContent = "无法连接引擎";
   } finally {
     pill.classList.remove("spinning");
   }
@@ -679,14 +680,14 @@ function formatStats(elapsedSec, timings, usage) {
   const tps = Number(timings?.predicted_per_second);
   const tokens = Number(timings?.predicted_n ?? usage?.completion_tokens);
   if (Number.isFinite(tps) && tps > 0) {
-    parts.push(`${tps.toFixed(1)} tok/s`);
+    parts.push(`${tps.toFixed(1)} 词元/秒`);
   } else if (Number.isFinite(tokens) && tokens > 0 && elapsedSec > 0) {
-    parts.push(`${(tokens / elapsedSec).toFixed(1)} tok/s`);
+    parts.push(`${(tokens / elapsedSec).toFixed(1)} 词元/秒`);
   }
   if (Number.isFinite(tokens) && tokens > 0) {
-    parts.push(`${tokens} tok`);
+    parts.push(`${tokens} 词元`);
   }
-  parts.push(`${elapsedSec.toFixed(1)}s`);
+  parts.push(`${elapsedSec.toFixed(1)}秒`);
   return parts.join(" · ");
 }
 
@@ -765,9 +766,9 @@ async function onSubmit(event) {
     });
   } catch (error) {
     if (error.name === "AbortError") {
-      ui.finish({ finalText: "Génération interrompue.", error: false });
+      ui.finish({ finalText: "生成已停止。", error: false });
     } else {
-      ui.finish({ finalText: error.message || "Erreur réseau", error: true });
+      ui.finish({ finalText: error.message || "网络错误", error: true });
     }
   } finally {
     setGenerating(false);
@@ -779,14 +780,14 @@ async function onBench() {
   if (!current.allowed) return;
   const body = buildChatRequest({
     ...controls(),
-    text: "Réponds par un seul mot : prêt.",
+    text: "只回答一个词：就绪。",
     maxTokens: Number($("bench-tokens").value),
     temperature: 0,
     think: false,
     effort: "none",
     attachments: [],
   });
-  $("bench-result").textContent = "mesure en cours…";
+  $("bench-result").textContent = "正在测量…";
   $("bench-run").disabled = true;
   try {
     const result = await measureThroughput(fetch, {
@@ -794,7 +795,7 @@ async function onBench() {
       body,
       headers: authHeaders($("api-key").value),
     });
-    $("bench-result").textContent = `${result.tokensPerSecond.toFixed(2)} tok/s`;
+    $("bench-result").textContent = `${result.tokensPerSecond.toFixed(2)} 词元/秒`;
   } catch (error) {
     $("bench-result").textContent = error.message;
   } finally {
@@ -805,7 +806,7 @@ async function onBench() {
 function onParseBench() {
   try {
     const value = parseLlamaBench($("bench-paste").value);
-    $("bench-result").textContent = `${value.toFixed(2)} tok/s (llama-bench)`;
+    $("bench-result").textContent = `${value.toFixed(2)} 词元/秒 (llama-bench)`;
   } catch (error) {
     $("bench-result").textContent = error.message;
   }
@@ -941,7 +942,7 @@ for (const btn of document.querySelectorAll(".preset-btn")) {
     $("max-out").textContent = $("max-tokens").value;
     $("temp-out").textContent = $("temperature").value;
     syncAll();
-    showToast(`Profil ${btn.textContent} appliqué`);
+    showToast(`已应用${btn.textContent}预设`);
   });
 }
 
@@ -966,7 +967,7 @@ $("transcript").addEventListener("click", (event) => {
 $("clear-chat").addEventListener("click", () => {
   history.length = 0;
   restoreEmptyState();
-  showToast("Conversation réinitialisée");
+  showToast("对话已重置");
 });
 
 $("status-pill").addEventListener("click", refreshModel);
@@ -984,7 +985,7 @@ $("toggle-key").addEventListener("click", () => {
 });
 
 $("copy-base").addEventListener("click", () => {
-  copyText($("openai-base").textContent, "URL OpenAI copiée");
+  copyText($("openai-base").textContent, "OpenAI 地址已复制");
 });
 
 $("settings").addEventListener("click", () => {

@@ -31,7 +31,7 @@ else
 fi
 
 if [ -z "$MODEL" ] || [ ! -f "$MODEL" ]; then
-  echo "modèle GGUF introuvable: ${MODEL:-<vide>}" >&2
+  echo "未找到 GGUF 模型： ${MODEL:-<vide>}" >&2
   exit 1
 fi
 
@@ -42,7 +42,7 @@ case "$HOST" in
     ;;
   *)
     if [ -z "${API_KEY:-}" ]; then
-      echo "Une clé API est obligatoire hors de la boucle locale." >&2
+      echo "连接非本机回环地址时必须提供 API 密钥。" >&2
       exit 2
     fi
     BIND=0.0.0.0
@@ -58,7 +58,7 @@ if [ "$PLATFORM" = "android-arm" ] && [ "${AFFINITY:-auto}" != 0 ]; then
          done | sort -k1,1nr -k2,2nr | head -n "$THREADS" | awk '{m += 2^$2} END {if (NR) printf "%x", m}')
   if [ -n "$mask" ]; then
     AFF="-C 0x$mask --cpu-strict 1"
-    echo "threads: $THREADS masque 0x$mask"
+    echo "线程数：$THREADS，CPU 掩码 0x$mask"
   fi
 fi
 
@@ -68,7 +68,7 @@ if [ "${NO_MMPROJ:-0}" != 1 ]; then
   proj=$(find "$dir" -maxdepth 1 -name 'mmproj*.gguf' -type f 2>/dev/null | sort | head -n 1)
   if [ -n "$proj" ]; then
     MMPROJ="--mmproj $proj"
-    echo "vision: $proj"
+    echo "视觉投影器：$proj"
   fi
 fi
 
@@ -77,12 +77,12 @@ if [ "$PLATFORM" = "android-arm" ]; then
   ARM="-lm mmap -ctk $KV -ctv $KV -b 512 -ub 512"
 fi
 
-echo "profil: $PLATFORM"
-echo "OpenAI base: http://${HOST}:${PORT}/v1"
+echo "运行配置：$PLATFORM"
+echo "OpenAI API 地址： http://${HOST}:${PORT}/v1"
 if [ "$BIND" = "127.0.0.1" ]; then
-  echo "Clé requise: non"
+  echo "需要 API 密钥：否"
 else
-  echo "Clé requise: oui"
+  echo "需要 API 密钥：是"
 fi
 
 # shellcheck disable=SC2086

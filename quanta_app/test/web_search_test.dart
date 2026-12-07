@@ -46,10 +46,7 @@ void main() {
     final items = WebSearchService.parseWikipediaSearchJson(jsonBody, 'fr');
     expect(items, hasLength(1));
     expect(items.first.title, 'Snapdragon 8 Gen 3 — Wikipedia');
-    expect(
-      items.first.url,
-      'https://fr.wikipedia.org/wiki/Snapdragon_8_Gen_3',
-    );
+    expect(items.first.url, 'https://fr.wikipedia.org/wiki/Snapdragon_8_Gen_3');
     expect(items.first.snippet, 'Le Snapdragon 8 Gen 3 est un SoC ARM64.');
   });
 

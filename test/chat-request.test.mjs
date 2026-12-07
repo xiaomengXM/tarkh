@@ -59,6 +59,6 @@ test("un fichier au-dessus de la limite est refusé", () => {
       ...base,
       attachments: [{ name: "gros.txt", mime: "text/plain", size: MAX_UPLOAD_BYTES + 1, text: "x" }],
     }),
-    /trop lourd/,
+    /文件过大/,
   );
 });

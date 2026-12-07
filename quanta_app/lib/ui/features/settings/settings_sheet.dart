@@ -42,6 +42,7 @@ class SettingsSheet extends StatelessWidget {
                         context.tr(
                           'Generation settings',
                           'Réglages de génération',
+                          '生成设置',
                         ),
                         style: Theme.of(context).textTheme.titleLarge,
                       ),
@@ -50,6 +51,7 @@ class SettingsSheet extends StatelessWidget {
                       tooltip: context.tr(
                         'Close settings',
                         'Fermer les réglages',
+                        '关闭设置',
                       ),
                       onPressed: () => Navigator.pop(context),
                       icon: const Icon(Icons.close_rounded),
@@ -61,35 +63,35 @@ class SettingsSheet extends StatelessWidget {
                   runSpacing: 4,
                   children: [
                     ActionChip(
-                      label: Text(context.tr('Fast', 'Rapide')),
+                      label: Text(context.tr('Fast', 'Rapide', '快速')),
                       onPressed: () => viewModel.applyPreset('fast'),
                     ),
                     ActionChip(
-                      label: Text(context.tr('Balanced', 'Équilibré')),
+                      label: Text(context.tr('Balanced', 'Équilibré', '均衡')),
                       onPressed: () => viewModel.applyPreset('balanced'),
                     ),
                     ActionChip(
-                      label: Text(context.tr('Deep', 'Approfondi')),
+                      label: Text(context.tr('Deep', 'Approfondi', '深入')),
                       onPressed: () => viewModel.applyPreset('deep'),
                     ),
                   ],
                 ),
                 const SizedBox(height: 16),
-                Text(context.tr('Appearance', 'Apparence')),
+                Text(context.tr('Appearance', 'Apparence', '外观')),
                 const SizedBox(height: 8),
                 SegmentedButton<ThemeMode>(
                   segments: [
                     ButtonSegment(
                       value: ThemeMode.system,
-                      label: Text(context.tr('System', 'Système')),
+                      label: Text(context.tr('System', 'Système', '跟随系统')),
                     ),
                     ButtonSegment(
                       value: ThemeMode.light,
-                      label: Text(context.tr('Light', 'Clair')),
+                      label: Text(context.tr('Light', 'Clair', '浅色')),
                     ),
                     ButtonSegment(
                       value: ThemeMode.dark,
-                      label: Text(context.tr('Dark', 'Sombre')),
+                      label: Text(context.tr('Dark', 'Sombre', '深色')),
                     ),
                   ],
                   selected: {settings.themeMode},
@@ -101,9 +103,13 @@ class SettingsSheet extends StatelessWidget {
                 DropdownButtonFormField<AppLanguage>(
                   initialValue: settings.language,
                   decoration: InputDecoration(
-                    labelText: context.tr('Language', 'Langue'),
+                    labelText: context.tr('Language', 'Langue', '语言'),
                   ),
                   items: const [
+                    DropdownMenuItem(
+                      value: AppLanguage.zh,
+                      child: Text('简体中文'),
+                    ),
                     DropdownMenuItem(
                       value: AppLanguage.en,
                       child: Text('English'),
@@ -133,6 +139,7 @@ class SettingsSheet extends StatelessWidget {
                   context.tr(
                     'Temperature · ${settings.temperature.toStringAsFixed(2)}',
                     'Température · ${settings.temperature.toStringAsFixed(2)}',
+                    '温度 · ${settings.temperature.toStringAsFixed(2)}',
                   ),
                 ),
                 Slider(
@@ -157,11 +164,14 @@ class SettingsSheet extends StatelessWidget {
                 ),
                 SwitchListTile(
                   contentPadding: EdgeInsets.zero,
-                  title: Text(context.tr('Thinking', 'Raisonnement (Think)')),
+                  title: Text(
+                    context.tr('Thinking', 'Raisonnement (Think)', '深度思考'),
+                  ),
                   subtitle: Text(
                     context.tr(
                       'Availability depends on the model and server.',
                       'Selon les capacités du modèle et du serveur.',
+                      '是否可用取决于模型和服务器。',
                     ),
                   ),
                   value: thinkAvailable && settings.think,
@@ -178,11 +188,15 @@ class SettingsSheet extends StatelessWidget {
                     labelText: context.tr(
                       'Reasoning effort',
                       'Effort de raisonnement',
+                      '推理强度',
                     ),
                   ),
                   items: [
                     for (final effort in efforts)
-                      DropdownMenuItem(value: effort, child: Text(effort)),
+                      DropdownMenuItem(
+                        value: effort,
+                        child: Text(settings.language.effortLabel(effort)),
+                      ),
                   ],
                   onChanged: !settings.think || !thinkAvailable
                       ? null
@@ -201,8 +215,12 @@ class SettingsSheet extends StatelessWidget {
                   maxLines: 4,
                   maxLength: 4000,
                   decoration: InputDecoration(
-                    labelText: context.tr('System prompt', 'Consigne système'),
-                    hintText: context.tr('Optional', 'Facultative'),
+                    labelText: context.tr(
+                      'System prompt',
+                      'Consigne système',
+                      '系统提示词',
+                    ),
+                    hintText: context.tr('Optional', 'Facultative', '可选'),
                     alignLabelWithHint: true,
                   ),
                   onChanged: (value) => viewModel.updateSettings(
@@ -217,19 +235,28 @@ class SettingsSheet extends StatelessWidget {
                       labelText: context.tr(
                         'Server request format',
                         'Format de requête du serveur',
+                        '服务器请求格式',
                       ),
                     ),
                     items: [
                       DropdownMenuItem(
                         value: ReasoningProtocol.automatic,
                         child: Text(
-                          context.tr('Auto detect', 'Détection automatique'),
+                          context.tr(
+                            'Auto detect',
+                            'Détection automatique',
+                            '自动检测',
+                          ),
                         ),
                       ),
                       DropdownMenuItem(
                         value: ReasoningProtocol.standard,
                         child: Text(
-                          context.tr('OpenAI-compatible', 'OpenAI compatible'),
+                          context.tr(
+                            'OpenAI-compatible',
+                            'OpenAI compatible',
+                            '兼容 OpenAI',
+                          ),
                         ),
                       ),
                       DropdownMenuItem(
@@ -238,6 +265,7 @@ class SettingsSheet extends StatelessWidget {
                           context.tr(
                             'OpenAI with reasoning_effort',
                             'OpenAI avec reasoning_effort',
+                            'OpenAI（含 reasoning_effort）',
                           ),
                         ),
                       ),
@@ -307,14 +335,16 @@ class _TokenLimitFieldState extends State<_TokenLimitField> {
       labelText: context.tr(
         'Maximum response length',
         'Longueur maximale de réponse',
+        '最大回复长度',
       ),
-      suffixText: 'tokens',
+      suffixText: context.tr('tokens', 'tokens', '词元'),
     ),
     autovalidateMode: AutovalidateMode.onUserInteraction,
     validator: (raw) => _parse(raw) == null
         ? context.tr(
             'Enter a value between 1 and 131,072.',
             'Saisissez une valeur entre 1 et 131 072.',
+            '请输入 1 至 131,072 之间的数值。',
           )
         : null,
     onChanged: (raw) {

@@ -69,6 +69,7 @@ class _BenchSheetState extends State<BenchSheet> {
                           context.tr(
                             'Throughput benchmark (tokens/s)',
                             'Benchmark débit (tok/s)',
+                            '吞吐量基准测试（词元/秒）',
                           ),
                           style: TextStyle(
                             fontSize: 18,
@@ -116,7 +117,7 @@ class _BenchSheetState extends State<BenchSheet> {
                           controller: _tokensCtrl,
                           keyboardType: TextInputType.number,
                           decoration: InputDecoration(
-                            labelText: context.tr('Tokens', 'Jetons'),
+                            labelText: context.tr('Tokens', 'Jetons', '词元数'),
                           ),
                         ),
                       ),
@@ -147,6 +148,7 @@ class _BenchSheetState extends State<BenchSheet> {
                             context.tr(
                               'Measure throughput',
                               'Mesurer le débit',
+                              '测量吞吐量',
                             ),
                           ),
                         ),
@@ -161,8 +163,13 @@ class _BenchSheetState extends State<BenchSheet> {
                       labelText: context.tr(
                         'llama-bench output',
                         'Sortie llama-bench',
+                        'llama-bench 输出',
                       ),
-                      hintText: 'Colle une ligne tg128 (ex: | tg128 | 8.40 |)',
+                      hintText: context.tr(
+                        'Paste a tg128 row (e.g. | tg128 | 8.40 |)',
+                        'Colle une ligne tg128 (ex: | tg128 | 8.40 |)',
+                        '粘贴 tg128 行（例如 | tg128 | 8.40 |）',
+                      ),
                     ),
                   ),
                   const SizedBox(height: 10),
@@ -170,7 +177,11 @@ class _BenchSheetState extends State<BenchSheet> {
                     onPressed: () =>
                         widget.viewModel.parseBenchOutput(_pasteCtrl.text),
                     child: Text(
-                      context.tr('Read llama-bench output', 'Lire llama-bench'),
+                      context.tr(
+                        'Read llama-bench output',
+                        'Lire llama-bench',
+                        '解析 llama-bench 输出',
+                      ),
                     ),
                   ),
                 ],

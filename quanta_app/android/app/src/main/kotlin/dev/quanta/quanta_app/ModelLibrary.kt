@@ -39,7 +39,7 @@ internal class ModelLibrary(context: Context, private val strings: NativeStrings
 
     fun requireEntry(id: String, projector: Boolean): Entry =
         entries().firstOrNull { it.id == id && it.projector == projector }
-            ?: error(strings.text("The selected file is missing from the library.", "Le fichier sélectionné est introuvable dans la bibliothèque."))
+            ?: error(strings.text("The selected file is missing from the library.", "Le fichier sélectionné est introuvable dans la bibliothèque.", "模型库中找不到所选文件。"))
 
     fun autoProjector(model: Entry): Entry? {
         val entries = entries()
@@ -56,8 +56,8 @@ internal class ModelLibrary(context: Context, private val strings: NativeStrings
 
     fun delete(id: String) {
         val entry = entries().firstOrNull { it.id == id }
-            ?: error(strings.text("The file is already missing from the library.", "Le fichier est déjà absent de la bibliothèque."))
-        entry.parts.forEach { check(it.delete()) { strings.text("Could not remove ${it.name}.", "Impossible de supprimer ${it.name}.") } }
+            ?: error(strings.text("The file is already missing from the library.", "Le fichier est déjà absent de la bibliothèque.", "模型库中已不存在此文件。"))
+        entry.parts.forEach { check(it.delete()) { strings.text("Could not remove ${it.name}.", "Impossible de supprimer ${it.name}.", "无法移除 ${it.name}。") } }
         entry.file.parentFile?.delete()
     }
 
@@ -66,25 +66,25 @@ internal class ModelLibrary(context: Context, private val strings: NativeStrings
         cancelled: AtomicBoolean,
         progress: (name: String, bytes: Long, total: Long?) -> Unit,
     ): List<Entry> {
-        check(uris.isNotEmpty()) { strings.text("No files selected.", "Aucun fichier sélectionné.") }
+        check(uris.isNotEmpty()) { strings.text("No files selected.", "Aucun fichier sélectionné.", "未选择文件。") }
         val sources = uris.distinct().map(::source)
         check(sources.map { it.name.lowercase() }.distinct().size == sources.size) {
-            strings.text("Two selected files have the same name.", "Deux fichiers sélectionnés ont le même nom.")
+            strings.text("Two selected files have the same name.", "Deux fichiers sélectionnés ont le même nom.", "所选文件中有两个文件重名。")
         }
         val total = if (sources.all { it.bytes != null }) sources.sumOf { it.bytes!! } else null
         check(total == null || total <= StatFs(root.path).availableBytes) {
-            strings.text("Not enough storage to copy the GGUF files into Tarkh.", "Espace insuffisant pour copier les GGUF dans Tarkh.")
+            strings.text("Not enough storage to copy the GGUF files into Tarkh.", "Espace insuffisant pour copier les GGUF dans Tarkh.", "存储空间不足，无法将 GGUF 文件复制到 Tarkh。")
         }
 
         val group = UUID.randomUUID().toString()
         val pending = File(root, ".$group")
-        check(pending.mkdir()) { strings.text("Could not prepare the model import.", "Impossible de préparer l’import des modèles.") }
+        check(pending.mkdir()) { strings.text("Could not prepare the model import.", "Impossible de préparer l’import des modèles.", "无法准备模型导入。") }
         try {
             var written = 0L
             var lastUpdate = 0L
             val buffer = ByteArray(1024 * 1024)
             for (source in sources) {
-                check(!cancelled.get()) { strings.text("Import canceled.", "Import annulé.") }
+                check(!cancelled.get()) { strings.text("Import canceled.", "Import annulé.", "导入已取消。") }
                 progress(source.name, written, total)
                 resolver.openInputStream(source.uri)?.use { input ->
                     val magic = input.readNBytesCompat(4)
@@ -92,14 +92,14 @@ internal class ModelLibrary(context: Context, private val strings: NativeStrings
                     val isDf2Pack = source.name.endsWith(".pack", true) &&
                         magic.contentEquals(byteArrayOf(0x44, 0x46, 0x32, 0x50))
                     check(isGguf || isDf2Pack) {
-                        strings.text("${source.name} is not a valid GGUF or DFlash2 pack file.", "${source.name} ne contient pas un fichier GGUF ou pack DFlash2 valide.")
+                        strings.text("${source.name} is not a valid GGUF or DFlash2 pack file.", "${source.name} ne contient pas un fichier GGUF ou pack DFlash2 valide.", "${source.name} 不是有效的 GGUF 或 DFlash2 pack 文件。")
                     }
                     File(pending, source.name).outputStream().use { output ->
                         output.write(magic)
                         written += magic.size
                         var fileBytes = magic.size.toLong()
                         while (true) {
-                            check(!cancelled.get()) { strings.text("Import canceled.", "Import annulé.") }
+                            check(!cancelled.get()) { strings.text("Import canceled.", "Import annulé.", "导入已取消。") }
                             val count = input.read(buffer)
                             if (count == -1) break
                             output.write(buffer, 0, count)
@@ -112,23 +112,23 @@ internal class ModelLibrary(context: Context, private val strings: NativeStrings
                             }
                         }
                         check(source.bytes == null || fileBytes == source.bytes) {
-                            strings.text("Only part of ${source.name} was copied.", "${source.name} a été copié partiellement.")
+                            strings.text("Only part of ${source.name} was copied.", "${source.name} a été copié partiellement.", "${source.name} 未完整复制。")
                         }
                     }
-                } ?: error(strings.text("Could not open ${source.name}.", "Impossible d’ouvrir ${source.name}."))
+                } ?: error(strings.text("Could not open ${source.name}.", "Impossible d’ouvrir ${source.name}.", "无法打开 ${source.name}。"))
             }
-            check(!cancelled.get()) { strings.text("Import canceled.", "Import annulé.") }
+            check(!cancelled.get()) { strings.text("Import canceled.", "Import annulé.", "导入已取消。") }
             val imported = entriesIn(pending)
             val packCount = sources.count { it.name.endsWith(".pack", true) }
             check(imported.sumOf { it.parts.size } + packCount == sources.size) {
-                strings.text("Select all shards of each split GGUF model.", "Sélectionnez toutes les parties de chaque modèle GGUF fractionné.")
+                strings.text("Select all shards of each split GGUF model.", "Sélectionnez toutes les parties de chaque modèle GGUF fractionné.", "请选择每个 GGUF 分片模型的全部分片。")
             }
             val finalDir = File(root, group)
-            check(pending.renameTo(finalDir)) { strings.text("Could not complete the import.", "Impossible de terminer l’import.") }
+            check(pending.renameTo(finalDir)) { strings.text("Could not complete the import.", "Impossible de terminer l’import.", "无法完成导入。") }
             return entriesIn(finalDir)
         } catch (error: IOException) {
             if (error.message?.contains("ENOSPC") == true) {
-                throw IOException(strings.text("Not enough storage for the GGUF import.", "Espace insuffisant pour l’import du GGUF."), error)
+                throw IOException(strings.text("Not enough storage for the GGUF import.", "Espace insuffisant pour l’import du GGUF.", "存储空间不足，无法导入 GGUF。"), error)
             }
             throw error
         } finally {
@@ -161,19 +161,19 @@ internal class ModelLibrary(context: Context, private val strings: NativeStrings
     }
 
     private fun source(uri: Uri): Source {
-        require(uri.scheme == ContentResolver.SCHEME_CONTENT) { strings.text("Invalid Android file.", "Fichier Android invalide.") }
+        require(uri.scheme == ContentResolver.SCHEME_CONTENT) { strings.text("Invalid Android file.", "Fichier Android invalide.", "无效的 Android 文件。") }
         val fields = arrayOf(OpenableColumns.DISPLAY_NAME, OpenableColumns.SIZE)
         return resolver.query(uri, fields, null, null, null)?.use { cursor ->
-            check(cursor.moveToFirst()) { strings.text("Could not read file details.", "Impossible de lire les détails du fichier.") }
+            check(cursor.moveToFirst()) { strings.text("Could not read file details.", "Impossible de lire les détails du fichier.", "无法读取文件详情。") }
             val name = cursor.getString(0)
             check(name != null && name.length <= 220 &&
                 (name.endsWith(".gguf", true) || name.endsWith(".pack", true)) &&
                 name.none { it == '/' || it == '\\' || it.isISOControl() } && !name.startsWith('.')) {
-                strings.text("Select a valid .gguf or .pack file.", "Sélectionnez un fichier .gguf ou .pack valide.")
+                strings.text("Select a valid .gguf or .pack file.", "Sélectionnez un fichier .gguf ou .pack valide.", "请选择有效的 .gguf 或 .pack 文件。")
             }
             val size = if (cursor.isNull(1)) null else cursor.getLong(1).takeIf { it > 0 }
             Source(uri, name, size)
-        } ?: error(strings.text("Could not read file details.", "Impossible de lire les détails du fichier."))
+        } ?: error(strings.text("Could not read file details.", "Impossible de lire les détails du fichier.", "无法读取文件详情。"))
     }
 
     private fun pairingKey(name: String): String {

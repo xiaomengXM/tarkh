@@ -54,13 +54,13 @@ internal class VoiceInput(
 
     private fun prepare(request: Request) {
         if (activeId != null || pending != null) {
-            request.result.error("busy", strings.text("Dictation is already active.", "La dictée est déjà active."), null)
+            request.result.error("busy", strings.text("Dictation is already active.", "La dictée est déjà active.", "语音输入已在运行。"), null)
             return
         }
         if (Build.VERSION.SDK_INT < 31 || !SpeechRecognizer.isOnDeviceRecognitionAvailable(activity)) {
             request.result.error("unavailable", strings.text(
                 "This phone has no available on-device speech recognition service.",
-                "Le service de dictée hors ligne est indisponible sur ce téléphone.",
+                "Le service de dictée hors ligne est indisponible sur ce téléphone.", "此手机没有可用的设备端语音识别服务。",
             ), null)
             return
         }
@@ -81,7 +81,7 @@ internal class VoiceInput(
         } else {
             request.result.error("permission", strings.text(
                 "Allow microphone access to use dictation.",
-                "Autorisez le microphone pour utiliser la dictée.",
+                "Autorisez le microphone pour utiliser la dictée.", "请允许访问麦克风以使用语音输入。",
             ), null)
         }
     }
@@ -104,7 +104,7 @@ internal class VoiceInput(
             cancelActive(notify = false)
             request.result.error("speech", strings.text(
                 "Could not start offline dictation.",
-                "Impossible de démarrer la dictée hors ligne.",
+                "Impossible de démarrer la dictée hors ligne.", "无法启动离线语音输入。",
             ), null)
         }
     }
@@ -131,13 +131,13 @@ internal class VoiceInput(
             if (activeId != id) return
             val detail = when (code) {
                 SpeechRecognizer.ERROR_NO_MATCH, SpeechRecognizer.ERROR_SPEECH_TIMEOUT ->
-                    strings.text("No speech was recognized.", "Aucune parole reconnue.")
+                    strings.text("No speech was recognized.", "Aucune parole reconnue.", "未识别到语音。")
                 SpeechRecognizer.ERROR_LANGUAGE_NOT_SUPPORTED, SpeechRecognizer.ERROR_LANGUAGE_UNAVAILABLE ->
                     strings.text(
                         "The phone’s language is unavailable for offline dictation.",
-                        "La langue du téléphone est indisponible pour la dictée hors ligne.",
+                        "La langue du téléphone est indisponible pour la dictée hors ligne.", "手机当前语言不支持离线语音输入。",
                     )
-                else -> strings.text("Dictation ended ($code).", "La dictée s’est arrêtée ($code).")
+                else -> strings.text("Dictation ended ($code).", "La dictée s’est arrêtée ($code).", "语音输入已结束（$code）。")
             }
             finish(id, null, detail)
         }

@@ -10,23 +10,23 @@ PHONE_PORT="${1:-8080}"
 LOCAL_PORT="${2:-8080}"
 
 if ! command -v adb >/dev/null 2>&1; then
-  echo "Error: 'adb' not found in PATH."
-  echo "Install Android Platform Tools: https://developer.android.com/tools/releases/platform-tools"
+  echo "错误：PATH 中找不到 adb。"
+  echo "请安装 Android Platform Tools： https://developer.android.com/tools/releases/platform-tools"
   exit 1
 fi
 
 DEVICE_LINE="$(adb devices -l | awk 'NR>1 && $2=="device" {print; exit}')"
 if [[ -z "$DEVICE_LINE" ]]; then
-  echo "No authorized Android device detected over USB."
-  echo "1. Plug your phone in via USB-C"
-  echo "2. Enable Settings -> Developer Options -> USB Debugging"
-  echo "3. Accept the RSA debugging prompt on the phone screen"
+  echo "未通过 USB 检测到已授权的 Android 设备。"
+  echo "1. 用 USB-C 连接手机"
+  echo "2. 在 设置 -> 开发者选项 -> USB 调试 中启用 USB 调试"
+  echo "3. 在手机屏幕上接受 RSA 调试授权"
   exit 1
 fi
 
-echo "Found USB device: ${DEVICE_LINE}"
+echo "找到 USB 设备： ${DEVICE_LINE}"
 adb -d forward "tcp:${LOCAL_PORT}" "tcp:${PHONE_PORT}" >/dev/null
-echo "USB tunnel active: http://127.0.0.1:${LOCAL_PORT}/v1  -->  Phone:127.0.0.1:${PHONE_PORT}"
+echo "USB 隧道已建立： http://127.0.0.1:${LOCAL_PORT}/v1  -->  Phone:127.0.0.1:${PHONE_PORT}"
 
 AUTH_ARGS=()
 if [[ -n "${TARKH_API_KEY:-}" ]]; then
@@ -34,18 +34,18 @@ if [[ -n "${TARKH_API_KEY:-}" ]]; then
 fi
 
 echo ""
-echo "Checking /v1/models..."
+echo "正在检查 /v1/models..."
 if RESP="$(curl -fsS --max-time 5 "${AUTH_ARGS[@]}" "http://127.0.0.1:${LOCAL_PORT}/v1/models" 2>/dev/null)"; then
-  echo "Server ready: ${RESP}"
+  echo "服务器已就绪： ${RESP}"
   echo ""
-  echo "Next step (OpenCode in VS Code / terminal):"
+  echo "下一步（在 VS Code / 终端中运行 OpenCode）："
   echo "  opencode --agent phone"
   echo ""
-  echo "Teardown when finished:"
+  echo "使用完成后移除转发："
   echo "  adb -d forward --remove tcp:${LOCAL_PORT}"
 else
-  echo "Tunnel is forwarded, but no server answered on phone port ${PHONE_PORT} yet."
-  echo "In the Tarkh app on your phone: tap Models -> USB Server and check the port number."
-  echo "If the app shows a session API key, run:"
+  echo "隧道已转发，但手机端口没有服务器响应： ${PHONE_PORT} yet."
+  echo "请在手机 Tarkh 应用中点击 模型与引擎 -> USB 服务器，确认端口号。"
+  echo "如果应用显示了会话 API 密钥，请运行："
   echo "  TARKH_API_KEY=<key> ./bin/tarkh-usb-connect.sh <phone_port> ${LOCAL_PORT}"
 fi

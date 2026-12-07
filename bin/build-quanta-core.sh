@@ -12,7 +12,7 @@ ndk=${ANDROID_NDK_HOME:-"$sdk/ndk/28.2.13676358"}
 cxx=$(find "$ndk/toolchains/llvm/prebuilt" -path '*/bin/aarch64-linux-android26-clang++' -print -quit)
 strip=$(find "$ndk/toolchains/llvm/prebuilt" -path '*/bin/llvm-strip' -print -quit)
 if [[ -z "$cxx" || ! -x "$cxx" ]]; then
-  echo 'Android NDK 28.2.13676358 clang++ introuvable. Définissez ANDROID_NDK_HOME.' >&2
+  echo '找不到 Android NDK 28.2.13676358 的 clang++，请设置 ANDROID_NDK_HOME。' >&2
   exit 1
 fi
 

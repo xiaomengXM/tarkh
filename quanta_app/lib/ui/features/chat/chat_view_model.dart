@@ -43,8 +43,8 @@ class ChatViewModel extends ChangeNotifier {
 
   ChatSettings _settings = const ChatSettings();
   ChatSettings get settings => _settings;
-  String _t(String english, String french) =>
-      _settings.language.text(english, french);
+  String _t(String english, String french, String chinese) =>
+      _settings.language.text(english, french, chinese);
   bool _initialized = false;
   bool get initialized => _initialized;
 
@@ -75,18 +75,19 @@ class ChatViewModel extends ChangeNotifier {
   }
 
   void applyCalibration(DeviceCalibration cal) {
-    final safeCtx = const [
-      512,
-      1024,
-      2048,
-      4096,
-      8192,
-      12288,
-      16384,
-      32768,
-      65536,
-      131072,
-    ].contains(cal.recommendCtx)
+    final safeCtx =
+        const [
+          512,
+          1024,
+          2048,
+          4096,
+          8192,
+          12288,
+          16384,
+          32768,
+          65536,
+          131072,
+        ].contains(cal.recommendCtx)
         ? cal.recommendCtx
         : 8192;
     updateSettings(
@@ -252,27 +253,32 @@ class ChatViewModel extends ChangeNotifier {
       return _t(
         'Loading ${model ?? 'model'}…',
         'Chargement de ${model ?? 'modèle'}…',
+        '正在加载 ${model ?? '模型'}…',
       );
     }
     return switch (_connectionState) {
       EngineConnectionState.idle =>
         _settings.useEmbedded
-            ? _t('Choose a GGUF model', 'Choisir un modèle GGUF')
-            : _t('Connect to a server', 'Connexion au serveur'),
+            ? _t('Choose a GGUF model', 'Choisir un modèle GGUF', '选择 GGUF 模型')
+            : _t('Connect to a server', 'Connexion au serveur', '连接服务器'),
       EngineConnectionState.checking => _t(
         'Connecting…',
         'Connexion en cours…',
+        '正在连接…',
       ),
       EngineConnectionState.connected =>
         _settings.useEmbedded
-            ? _localModel?.name ?? _t('Embedded engine', 'Moteur embarqué')
-            : _servedModel?.id ?? _t('Server connected', 'Serveur connecté'),
+            ? _localModel?.name ??
+                  _t('Embedded engine', 'Moteur embarqué', '内置引擎')
+            : _servedModel?.id ??
+                  _t('Server connected', 'Serveur connecté', '服务器已连接'),
       EngineConnectionState.offline =>
         _settings.useEmbedded
-            ? _t('Embedded engine stopped', 'Moteur embarqué arrêté')
-            : _t('Server unreachable', 'Serveur injoignable'),
+            ? _t('Embedded engine stopped', 'Moteur embarqué arrêté', '内置引擎已停止')
+            : _t('Server unreachable', 'Serveur injoignable', '无法连接服务器'),
       EngineConnectionState.locked =>
-        policy.error ?? _t('Connection unavailable', 'Connexion indisponible'),
+        policy.error ??
+            _t('Connection unavailable', 'Connexion indisponible', '连接不可用'),
     };
   }
 
@@ -292,7 +298,8 @@ class ChatViewModel extends ChangeNotifier {
 
   String? _benchResultText;
   String get benchResultText =>
-      _benchResultText ?? _t('No measurements yet.', 'Pas encore mesuré.');
+      _benchResultText ??
+      _t('No measurements yet.', 'Pas encore mesuré.', '暂无测试结果。');
 
   http.Client? _activeRequestClient;
   int _idCounter = 0;
@@ -434,7 +441,11 @@ class ChatViewModel extends ChangeNotifier {
         _caps = null;
         _engineError =
             status.error ??
-            _t('Reload the local model.', 'Rechargez le modèle local.');
+            _t(
+              'Reload the local model.',
+              'Rechargez le modèle local.',
+              '请重新加载本地模型。',
+            );
       } on Exception catch (error) {
         if (session != _nativeSession) return;
         _engineError = _message(error);
@@ -523,7 +534,9 @@ class ChatViewModel extends ChangeNotifier {
     _isLoading = true;
     _connectionState = EngineConnectionState.checking;
     _notify();
-    if (_nativeAvailable) unawaited(_native.keepAwake(true).catchError((Object _) {}));
+    if (_nativeAvailable) {
+      unawaited(_native.keepAwake(true).catchError((Object _) {}));
+    }
 
     try {
       final session = await _native.start(
@@ -550,6 +563,7 @@ class ChatViewModel extends ChangeNotifier {
                 _t(
                   'The engine stopped during loading.',
                   'Le moteur a quitté le chargement.',
+                  '引擎在加载过程中停止。',
                 ),
           );
         }
@@ -567,6 +581,7 @@ class ChatViewModel extends ChangeNotifier {
               _t(
                 'The engine is still preparing the model.',
                 'Le moteur prépare encore le modèle.',
+                '引擎仍在准备模型。',
               ),
             );
           }
@@ -586,6 +601,7 @@ class ChatViewModel extends ChangeNotifier {
               _t(
                 'Loading exceeded six minutes. Try a shorter context or smaller model.',
                 'Le chargement a dépassé six minutes. Essayez un contexte plus court ou un modèle plus léger.',
+                '加载已超过六分钟。请缩短上下文或使用更小的模型。',
               ),
             );
           }
@@ -638,6 +654,7 @@ class ChatViewModel extends ChangeNotifier {
       ? _t(
           'The engine took too long to respond.',
           'Le moteur a mis trop de temps à répondre.',
+          '引擎响应超时。',
         )
       : error is FormatException
       ? error.message
@@ -653,10 +670,8 @@ class ChatViewModel extends ChangeNotifier {
       name: name,
       mime: switch (extension) {
         'pdf' => 'application/pdf',
-        'pptx' =>
-          'application/vnd.openxmlformats-officedocument.presentationml.presentation',
-        _ =>
-          'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+        'pptx' => 'application/vnd.openxmlformats-officedocument.presentationml.presentation',
+        _ => 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
       },
       size: bytes.lengthInBytes,
       text: text,
@@ -673,6 +688,7 @@ class ChatViewModel extends ChangeNotifier {
         _t(
           'Attachments exceed 24 MiB in total.',
           'La taille totale des pièces jointes dépasse 24 Mio.',
+          '附件总大小超过 24 MiB。',
         ),
       );
     }
@@ -789,7 +805,7 @@ class ChatViewModel extends ChangeNotifier {
         _messages[_messages.length - 1] = _messages.last.copyWith(
           isStreaming: false,
           text: _messages.last.text.isEmpty
-              ? _t('Generation stopped.', 'Génération interrompue.')
+              ? _t('Generation stopped.', 'Génération interrompue.', '生成已停止。')
               : _messages.last.text,
         );
       }
@@ -811,6 +827,7 @@ class ChatViewModel extends ChangeNotifier {
           _t(
             'The selected model does not support images.',
             'Le modèle sélectionné ne prend pas en charge les images.',
+            '所选模型不支持图像。',
           ),
         );
       }
@@ -861,7 +878,9 @@ class ChatViewModel extends ChangeNotifier {
     final doWebSearch = _settings.webSearch && promptText.trim().isNotEmpty;
     _isSearchingWeb = doWebSearch;
     _notify();
-    if (_nativeAvailable) unawaited(_native.keepAwake(true).catchError((Object _) {}));
+    if (_nativeAvailable) {
+      unawaited(_native.keepAwake(true).catchError((Object _) {}));
+    }
 
     final reqClient = http.Client();
     _activeRequestClient = reqClient;
@@ -901,15 +920,16 @@ class ChatViewModel extends ChangeNotifier {
 
     final userMessagePayload =
         (buildChatRequest(
-                  settings: request,
-                  text: promptText,
-                  attachments: sentAttachments,
-                  history: _history,
-                  stream: true,
-                  capabilities: _caps,
-                )['messages']
-                as List<dynamic>)
-            .last as Map<String, dynamic>;
+                      settings: request,
+                      text: promptText,
+                      attachments: sentAttachments,
+                      history: _history,
+                      stream: true,
+                      capabilities: _caps,
+                    )['messages']
+                    as List<dynamic>)
+                .last
+            as Map<String, dynamic>;
     final sw = Stopwatch()..start();
     final cacheChat = _settings.useEmbedded ? _chatId : null;
     final useDiskCache = _settings.persistContext && cacheChat != null;
@@ -1000,6 +1020,7 @@ class ChatViewModel extends ChangeNotifier {
                 : _t(
                     'The engine returned an empty response.',
                     'Le moteur a renvoyé une réponse vide.',
+                    '引擎返回了空响应。',
                   ),
             reasoning: split.reasoning,
             isStreaming: false,
@@ -1096,9 +1117,15 @@ class ChatViewModel extends ChangeNotifier {
     _contextResults.clear();
     _benchmarkContextSize = null;
     _isBenchmarking = true;
-    _benchResultText = _t('Preparing benchmark…', 'Préparation des mesures…');
+    _benchResultText = _t(
+      'Preparing benchmark…',
+      'Préparation des mesures…',
+      '正在准备基准测试…',
+    );
     _notify();
-    if (_nativeAvailable) unawaited(_native.keepAwake(true).catchError((Object _) {}));
+    if (_nativeAvailable) {
+      unawaited(_native.keepAwake(true).catchError((Object _) {}));
+    }
 
     try {
       if (_settings.useEmbedded) {
@@ -1120,6 +1147,7 @@ class ChatViewModel extends ChangeNotifier {
               detail: _t(
                 'The context is too short to fit both input and output tokens.',
                 'Contexte insuffisant pour le préremplissage et le décodage.',
+                '上下文窗口不足以同时容纳输入和输出词元。',
               ),
             ),
           );
@@ -1147,6 +1175,7 @@ class ChatViewModel extends ChangeNotifier {
       _benchResultText = _t(
         '$count measurement(s) completed.',
         '$count mesure(s) terminée(s).',
+        '已完成 $count 项测试。',
       );
     } on Exception catch (error) {
       if (_contextBenchClient == client) _benchResultText = _message(error);
@@ -1172,7 +1201,11 @@ class ChatViewModel extends ChangeNotifier {
     client.close();
     _benchmarkingSpan = null;
     _isBenchmarking = false;
-    _benchResultText = _t('Benchmark stopped.', 'Benchmark interrompu.');
+    _benchResultText = _t(
+      'Benchmark stopped.',
+      'Benchmark interrompu.',
+      '基准测试已停止。',
+    );
     _notify();
   }
 
@@ -1182,7 +1215,7 @@ class ChatViewModel extends ChangeNotifier {
 
     _residentChat = null;
     _isBenchmarking = true;
-    _benchResultText = _t('Measuring…', 'mesure en cours…');
+    _benchResultText = _t('Measuring…', 'mesure en cours…', '正在测量…');
     _notify();
 
     try {
@@ -1224,25 +1257,26 @@ class ChatViewModel extends ChangeNotifier {
     final parts = <String>[];
     if (firstTokenSeconds != null) {
       final time = '${firstTokenSeconds.toStringAsFixed(1)}s';
-      parts.add(_t('First token $time', '1er jeton $time'));
+      parts.add(_t('First token $time', '1er jeton $time', '首个词元 $time'));
     }
     if (firstTextSeconds != null &&
         firstTokenSeconds != null &&
         firstTextSeconds - firstTokenSeconds >= 0.2) {
       final time = '${firstTextSeconds.toStringAsFixed(1)}s';
-      parts.add(_t('First text $time', '1er texte $time'));
+      parts.add(_t('First text $time', '1er texte $time', '首段文本 $time'));
     }
     if (prefillMilliseconds != null &&
         prefillMilliseconds.isFinite &&
         prefillMilliseconds >= 0) {
       final time = '${(prefillMilliseconds / 1000).toStringAsFixed(1)}s';
-      parts.add(_t('Prefill $time', 'Prérempl. $time'));
+      parts.add(_t('Prefill $time', 'Prérempl. $time', '预填充 $time'));
     }
     if (cachedPromptTokens != null && cachedPromptTokens > 0) {
       parts.add(
         _t(
           '$cachedPromptTokens tokens reused',
           '$cachedPromptTokens tokens réutilisés',
+          '复用了 $cachedPromptTokens 个词元',
         ),
       );
     }

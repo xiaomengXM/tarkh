@@ -9,7 +9,7 @@ work=${QUANTA_GPU_WORK:-"$engine/gpu-bench"}
 platform=${1:-android}
 case "$platform" in
   android|linux) ;;
-  *) echo "Usage: $0 [android|linux]" >&2; exit 2 ;;
+  *) echo "用法：$0 [android|linux]" >&2; exit 2 ;;
 esac
 
 sdk=${ANDROID_SDK_ROOT:-${ANDROID_HOME:-}}
@@ -26,7 +26,7 @@ scale_patch="$repo/bin/quanta-vulkan-strided-scale.patch"
 case "${QUANTA_VULKAN_STRIDED_SCALE:-0}" in
   0) variant= ;;
   1) variant=-strided-scale ;;
-  *) echo "QUANTA_VULKAN_STRIDED_SCALE must be 0 or 1" >&2; exit 2 ;;
+  *) echo "QUANTA_VULKAN_STRIDED_SCALE 必须为 0 或 1" >&2; exit 2 ;;
 esac
 
 test -x "$glslc"
@@ -106,4 +106,4 @@ else
 fi
 chmod 755 "$output.tmp"
 mv -f -- "$output.tmp" "$output"
-printf 'Vulkan bench binary %s\n' "$output"
+printf 'Vulkan 基准测试二进制文件 %s\n' "$output"

@@ -1,59 +1,59 @@
-# Quanta pour Android
+# Tarkh Android 应用
 
-Quanta charge des modèles GGUF sur le téléphone avec son moteur llama.cpp embarqué. Le même chat peut se connecter à un serveur avec une API OpenAI compatible, par exemple llama-server, Ollama ou un moteur Inkling lancé sur le réseau local.
+Tarkh 使用内置 llama.cpp / Quanta Core 引擎在手机上加载 GGUF 模型。同一聊天界面也能连接兼容 OpenAI API 的服务器，例如 llama-server、Ollama 或局域网中的 Inkling 引擎。
 
-## Démarrer sur le téléphone
+## 在手机上开始使用
 
-1. Ouvrez le sélecteur de modèles en haut du chat, puis **On this phone**.
-2. Touchez **Import GGUF files** et sélectionnez un modèle instruct. Pour un modèle fractionné, sélectionnez toutes les parties ensemble. Pour la vision, sélectionnez aussi le `mmproj*.gguf` compatible.
-3. Une fois le modèle chargé, touchez **Open chat**. Les modèles importés restent disponibles dans la bibliothèque. Le menu d’un modèle permet de choisir un autre projecteur ou de le charger en texte seul.
+1. 打开聊天顶部的模型选择器，选择 **本机模型**。
+2. 点击 **导入 GGUF 文件**，选择指令模型。分片模型必须一次选中全部分片；视觉模型还需一并选择兼容的 `mmproj*.gguf`。
+3. 模型加载后点击 **开始对话**。导入的模型会保留在模型库中；模型菜单可更换投影器或以纯文本模式加载。
 
-L’interface démarre en anglais. **Settings** permet de choisir **Français** et de basculer entre les thèmes système, clair et sombre.
+新安装默认使用**简体中文**。在 **设置 → 语言** 中可切换 English 或 Français；已有语言偏好会保留。外观支持跟随系统、浅色和深色主题。
 
-Dans **Models and engine**, **Phone memory** affiche la RAM disponible signalée par Android. Après chargement, la mémoire du processus est affichée en PSS, ou en RSS si Android fournit seulement cette mesure. **Free model memory** arrête le moteur et permet à Android de récupérer sa mémoire. Le moteur sélectionne le binaire ARM optimisé quand le processeur expose DotProd, i8mm et FP16 vectoriel.
+**模型与引擎 → 手机内存** 显示 Android 报告的可用 RAM。加载后显示模型进程的 PSS；若系统只提供 RSS，则显示 RSS。**释放模型内存** 会停止引擎，使 Android 能回收内存。处理器支持 DotProd、i8mm 和向量 FP16 时会选择优化的 ARM 二进制文件。
 
-L’import copie les fichiers dans le stockage privé de Quanta pour que le moteur puisse les lire directement. Il faut prévoir l’espace disque de la copie. Pour un premier essai, un modèle quantifié de moins de 1 Gio et un contexte de 4 096 tokens sont un point de départ. **Load settings** permet de régler séparément jusqu’à 16 threads de préremplissage et de décodage. Le préremplissage en mode **Auto** tient compte du nombre de processeurs qu’Android expose au processus. Pour le fichier Inkling-2-Mini-Mobile-K7-Chat.gguf, Quanta laisse au moins un cœur autorisé disponible dès que le téléphone en expose plusieurs. Chaque phase utilise le nombre demandé dans cette limite. Lorsque les fréquences maximales sont lisibles, elle sélectionne les cœurs les plus rapides pour chaque phase. Le préfill et le décodage d’une même réponse se succèdent et peuvent réutiliser les mêmes cœurs.
+导入会将文件复制到 Tarkh 私有存储，需预留副本所占空间。初次测试可选择小于 1 GiB 的量化模型和 4,096 词元上下文。**加载设置** 可分别设置预填充和解码线程数，最高 16。预填充的 **自动** 模式会考虑 Android 对进程开放的 CPU 数量。使用 `Inkling-2-Mini-Mobile-K7-Chat.gguf` 时，只要系统允许多个核心，便至少预留一个核心；每个阶段在此限制内使用请求的线程数。能读取最高频率时会选择最快核心。同一回复的预填充与解码先后执行，可复用相同核心。
 
-## Chat et pièces jointes
+## 聊天与附件
 
-- Les réponses s’affichent en flux. Le panneau **Raisonnement** apparaît lorsque le moteur le renvoie. On peut interrompre la génération, copier du texte et reprendre une discussion enregistrée localement.
-- Le micro insère la dictée dans le brouillon, dans la langue du téléphone. La reconnaissance s’effectue sur l’appareil avec le service de dictée locale d’Android 12 ou ultérieur. Le message reste modifiable avant l’envoi.
-- **Attach** ouvre la galerie, l’appareil photo et le sélecteur de documents. Avec un modèle visuel, les images sont passées directement au moteur.
-- Les fichiers texte UTF-8, Markdown, CSV, JSON et formats similaires sont transmis comme texte. Android extrait aussi le texte des DOCX et, à partir d’Android 15, des PDF avec une couche texte. Un PDF scanné peut être joint sous forme d’image avec un modèle visuel.
-- Les pièces jointes sont limitées à 8 Mio chacune et 24 Mio par message. La fenêtre de contexte du modèle détermine la quantité de texte qu’il peut traiter.
-- Les réglages couvrent la taille de réponse, la température, top-p, la consigne système, Think et l’effort. L’effet des réglages de raisonnement dépend du modèle et du moteur.
-- Les statistiques affichent le délai jusqu’au premier token, le débit de décodage et le temps de préremplissage fourni par le moteur. Elles signalent une réponse visible retardée par le raisonnement ainsi que le nombre de tokens repris du cache lorsque le moteur le renvoie.
-- **Models and engine → Keep chat cache** conserve jusqu’à 256 Mio de préfixes KV sur l’appareil. Quanta restaure le cache à la prochaine génération si la conversation, le modèle et sa configuration correspondent. En RAM, le moteur garde le slot actif et jusqu’à quatre points de reprise. **More options → Clear chat cache** efface les préfixes enregistrés et le cache chargé. Les messages restent dans l’historique.
+- 回复流式显示；引擎返回思考内容时显示 **推理过程** 面板。可停止生成、复制文本或继续本地保存的对话。
+- 麦克风将识别文字插入草稿，识别语言跟随手机系统。Android 12 或更高版本使用设备端离线语音识别服务，发送前仍可编辑消息。中文离线识别是否可用取决于设备服务与语言包。
+- **添加附件** 可打开相册、相机和文档选择器。使用视觉模型时图像直接传入引擎。
+- UTF-8 文本、Markdown、CSV、JSON 等以文本发送。Android 可提取 DOCX、PPTX 文本；Android 15 起可提取含文本层的 PDF。扫描 PDF 可转为图像交给视觉模型。
+- 单附件上限 8 MiB，单消息附件总量上限 24 MiB。实际可处理文本量受模型上下文窗口限制。
+- 可设置回复长度、温度、Top-p、系统提示词、深度思考和推理强度。推理设置的效果取决于模型及引擎。
+- 统计显示首词元延迟、解码速率和引擎提供的预填充耗时，并区分推理造成的可见文本延迟；引擎返回缓存数据时也显示复用词元数。
+- **模型与引擎 → 保留对话缓存** 最多保存 256 MiB KV 前缀。当对话、模型及配置一致时，下次生成会恢复缓存。引擎在 RAM 中保留活动槽和最多四个恢复点。**更多选项 → 清除对话缓存** 清除已保存与已加载的前缀，历史消息不受影响。
 
-## Utiliser le moteur Android depuis un PC en USB
+## 通过 USB 从电脑使用 Android 引擎
 
-Chargez un modèle, connectez le téléphone au PC et autorisez le débogage USB. Ouvrez **Models and engine → USB server**. Quanta y affiche la commande `adb -d forward` correspondant au port de la session et la clé à fournir au client. Une fois la commande exécutée sur le PC, les clients OpenAI utilisent l’adresse `http://127.0.0.1:8080/v1` et le modèle `quanta-local`.
+加载模型，连接电脑并授权 USB 调试，打开 **模型与引擎 → USB 服务器**。界面显示匹配会话端口的 `adb -d forward` 命令和客户端密钥。电脑执行转发后，OpenAI 客户端使用 `http://127.0.0.1:8080/v1` 和模型 `quanta-local`。
 
 ```bash
-read -rsp 'Quanta API key: ' QUANTA_USB_KEY
+read -rsp 'Tarkh API 密钥：' QUANTA_USB_KEY
 curl --fail-with-body http://127.0.0.1:8080/v1/chat/completions \
   -H "Authorization: Bearer $QUANTA_USB_KEY" \
   -H 'Content-Type: application/json' \
-  -d '{"model":"quanta-local","messages":[{"role":"user","content":"Say hello in one sentence."}],"max_tokens":64}'
+  -d '{"model":"quanta-local","messages":[{"role":"user","content":"请用一句话打招呼。"}],"max_tokens":64}'
 unset QUANTA_USB_KEY
 adb -d forward --remove tcp:8080
 ```
 
-Le serveur Android écoute sur la boucle locale. À chaque nouveau chargement, renouvelez le transfert avec le port et la clé affichés. Si le port 8080 est déjà utilisé sur le PC, remplacez le premier `tcp:8080` de la commande par `tcp:0`. ADB affiche le port libre attribué. Utilisez ce numéro dans l’URL de l’API et dans la commande de suppression.
+Android 服务器监听本机回环地址。每次重新加载模型后，须按新端口和密钥重新配置转发。若电脑的 8080 已被占用，将转发命令的第一个 `tcp:8080` 改为 `tcp:0`，ADB 会输出分配的空闲端口；API URL 和移除命令也需使用该端口。
 
-## Mesurer le préremplissage et le décodage
+## 测试预填充和解码
 
-Ouvrez **More options → Benchmark** avec le moteur embarqué ou un serveur llama.cpp connecté. Sélectionnez les longueurs d’entrée entre 128 et 32 768 tokens et le nombre de tokens à décoder. Chaque mesure repart avec un cache d’entrée vide et affiche les débits de préremplissage et de décodage séparément, en tokens/s. Si le serveur interrompt le décodage avant d’atteindre la cible, Quanta indique le nombre de tokens obtenus pour ce point. Les résultats peuvent être copiés en CSV.
+连接内置引擎或 llama.cpp 服务器后，打开 **更多选项 → 基准测试**。选择 128–32,768 词元输入长度与解码词元数。每次测量均清空输入缓存，分别显示预填充和解码速率（词元/秒）。若服务器提前停止解码，会报告该测试点实际生成的词元数；结果可复制为 CSV。
 
-Le contexte chargé doit accueillir l’entrée et les tokens générés. Pour mesurer 32 768 tokens d’entrée avec la sortie par défaut de 64 tokens, chargez un modèle qui accepte une fenêtre de 33 792 tokens ou plus. Quanta indique les points qui dépassent la fenêtre réellement chargée. **Load settings → KV cache format** propose FP16, Q8 et Q4. Q8 est le réglage initial des nouvelles installations. Q4 réserve moins de mémoire et utilise une précision moindre pour les clés et les valeurs.
+上下文需同时容纳输入和输出。若输入 32,768 词元、默认输出 64 词元，应加载支持至少 33,792 词元窗口的模型。超出已加载窗口的测试点会被标出。**加载设置 → KV 缓存格式** 提供 FP16、Q8、Q4；新安装默认 Q8。Q4 占用更少内存，但键和值的精度更低。
 
-## Se connecter à un autre moteur
+## 连接其他引擎
 
-Dans le sélecteur, choisissez **Server** et saisissez l’adresse de l’API, par exemple `http://127.0.0.1:8080/v1` pour Termux ou `https://machine.example/llm/v1` derrière un proxy. Quanta interroge `/v1/models` et laisse aussi saisir un identifiant manuellement. Hors de la boucle locale, une clé API est obligatoire. La clé reste en mémoire pour la session. Les réglages proposent les formats de raisonnement OpenAI et llama.cpp/Inkling pour les serveurs qui les acceptent.
+模型选择器中选择 **服务器**，填写 API 地址，例如 Termux 的 `http://127.0.0.1:8080/v1`，或反向代理后的 `https://machine.example/llm/v1`。应用查询 `/v1/models`，也允许手动填写模型 ID。非本机回环地址必须填写 API 密钥；密钥仅在会话内存中保存。服务器支持时可选择 OpenAI 或 llama.cpp/Inkling 推理请求格式。
 
-## Construire et tester
+## 构建与测试
 
-La compilation Android requiert Flutter 3.50 ou ultérieur, le SDK Android, Java, le NDK 28.2.13676358, CMake, Ninja, Git, Python 3 et `patch`. Le moteur ARM64 reconstruit et vérifie l’arbre llama.cpp utilisé pour les quants Inkling-2-Mini de RTorney, puis applique les optimisations Quanta à une copie de cet arbre. La première compilation récupère les révisions épinglées. `QUANTA_LLAMA_SOURCE` permet de fournir un répertoire source compatible déjà disponible. L’APK cible Android 8 ou ultérieur sur ARM64 et utilise la signature de développement actuelle.
+Android 构建需要 Flutter 3.50 或更高版本、Android SDK、Java、NDK 28.2.13676358、CMake、Ninja、Git、Python 3 和 `patch`。ARM64 构建会检出并校验 RTorney 的 Inkling-2-Mini 量化模型所用 llama.cpp 源码，再对副本应用 Quanta 优化。首次构建下载固定版本；可通过 `QUANTA_LLAMA_SOURCE` 指定已有的兼容源码目录。APK 面向 Android 8 及更高版本的 ARM64 设备，沿用上游当前的开发签名配置。
 
 ```bash
 cd quanta_app
@@ -64,4 +64,4 @@ flutter build apk --release --target-platform android-arm64
 adb install -r build/app/outputs/flutter-apk/app-release.apk
 ```
 
-Le chat Web reste disponible en mode serveur. Pour lancer un serveur externe avec les profils Inkling existants, voir `../bin/engine.sh`.
+Web 聊天仍可使用服务器模式。通过已有 Inkling 配置启动外部服务器，参见 [`../bin/engine.sh`](../bin/engine.sh)。

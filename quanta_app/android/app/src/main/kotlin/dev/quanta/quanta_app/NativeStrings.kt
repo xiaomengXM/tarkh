@@ -2,7 +2,24 @@ package dev.quanta.quanta_app
 
 internal class NativeStrings {
     @Volatile
-    var french = false
+    var language: String = "zh"
+        set(value) {
+            field = when (value.lowercase(java.util.Locale.ROOT).replace('_', '-').substringBefore('-')) {
+                "fr" -> "fr"
+                "en" -> "en"
+                else -> "zh"
+            }
+        }
 
-    fun text(english: String, frenchText: String) = if (french) frenchText else english
+    val localeTag: String get() = when (language) {
+        "zh" -> "zh-CN"
+        "fr" -> "fr-FR"
+        else -> "en-US"
+    }
+
+    fun text(english: String, frenchText: String, chinese: String): String = when (language) {
+        "fr" -> frenchText
+        "zh" -> chinese
+        else -> english
+    }
 }

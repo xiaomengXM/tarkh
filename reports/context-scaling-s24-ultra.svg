@@ -1,9 +1,9 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1080" height="635" viewBox="0 0 1080 635" font-family="Inter,system-ui,-apple-system,sans-serif">
 <rect width="100%" height="100%" fill="#0f172a" rx="14"/>
-<text x="36" y="38" fill="#f8fafc" font-size="19.5" font-weight="700">Tarkh Engine v1.0 — 10.65 tok/s Live at 128k on Samsung Galaxy S24 Ultra</text>
-<text x="36" y="60" fill="#94a3b8" font-size="12">Inkling-2-Mini-Tarkh-Apex-Speed-K6 (6.39 GiB) · Quest 4k Bounding-Box + Cold Q4_0 KV (-47% Spill) + Dynamic MoE Skip + 6-Core Split-K</text>
+<text x="36" y="38" fill="#f8fafc" font-size="19.5" font-weight="700">Tarkh 引擎 v1.0 — S24 Ultra 上 128k 实时解码 10.65 tok/s</text>
+<text x="36" y="60" fill="#94a3b8" font-size="12">Inkling-2-Mini-Tarkh-Apex-Speed-K6（6.39 GiB）· Quest 4k 包围盒 + 冷 Q4_0 KV（溢写 -47%）+ 动态 MoE 跳过 + 6 核 Split-K</text>
 <rect x="56" y="88" width="470" height="226" fill="#1e293b" rx="8" stroke="#334155"/>
-<text x="68" y="110" fill="#e2e8f0" font-size="13" font-weight="600">Decode Throughput 2k → 128k (tok/s, higher is better)</text>
+<text x="68" y="110" fill="#e2e8f0" font-size="13" font-weight="600">2k → 128k 解码吞吐量（tok/s，越高越好）</text>
 <line x1="92" y1="282.0" x2="512" y2="282.0" stroke="#334155" stroke-width="1" stroke-dasharray="3,3"/>
 <text x="86" y="286.0" fill="#94a3b8" font-size="10" text-anchor="end">0</text>
 <line x1="92" y1="247.9" x2="512" y2="247.9" stroke="#334155" stroke-width="1" stroke-dasharray="3,3"/>
@@ -58,15 +58,15 @@
 <circle cx="498.0" cy="209.8" r="3.6" fill="#10b981"/>
 <text x="498.0" y="200.8" fill="#10b981" font-size="10" font-weight="700" text-anchor="middle">10.59!</text>
 <rect x="66" y="324" width="10" height="10" rx="2" fill="#10b981"/>
-<text x="80" y="333" fill="#cbd5e1" font-size="10">v8 Long-Context Turbo (10.59 tok/s LIVE @ 128k!)</text>
+<text x="80" y="333" fill="#cbd5e1" font-size="10">v8 长上下文加速（128k 实时 10.59 tok/s）</text>
 <rect x="318" y="324" width="10" height="10" rx="2" fill="#a855f7"/>
-<text x="332" y="333" fill="#cbd5e1" font-size="10">v8 Quest 4k + Cold-Q4 (K=6, 9.24 @ 128k)</text>
+<text x="332" y="333" fill="#cbd5e1" font-size="10">v8 Quest 4k + 冷 Q4（K=6，128k 为 9.24）</text>
 <rect x="66" y="342" width="10" height="10" rx="2" fill="#22d3ee"/>
-<text x="80" y="351" fill="#cbd5e1" font-size="10">v7 Exact Dense FlashAttn Turbo (3.68 @ 128k)</text>
+<text x="80" y="351" fill="#cbd5e1" font-size="10">v7 精确稠密 FlashAttn 加速（128k 为 3.68）</text>
 <rect x="318" y="342" width="10" height="10" rx="2" fill="#64748b"/>
-<text x="332" y="351" fill="#cbd5e1" font-size="10">v6 Exact Dense Baseline (1.85 @ 128k)</text>
+<text x="332" y="351" fill="#cbd5e1" font-size="10">v6 精确稠密基线（128k 为 1.85）</text>
 <rect x="564" y="88" width="480" height="226" fill="#1e293b" rx="8" stroke="#334155"/>
-<text x="576" y="110" fill="#e2e8f0" font-size="13" font-weight="600">Cold KV UFS Spill (Q8 vs Cold-Q4 -47%) &amp; Android Free RAM</text>
+<text x="576" y="110" fill="#e2e8f0" font-size="13" font-weight="600">冷 KV 的 UFS 溢写（冷 Q4 比 Q8 少 47%）与 Android 可用 RAM</text>
 <line x1="604" y1="282.0" x2="1030" y2="282.0" stroke="#334155" stroke-dasharray="3,3"/>
 <text x="598" y="286.0" fill="#94a3b8" font-size="10" text-anchor="end">0G</text>
 <line x1="604" y1="257.0" x2="1030" y2="257.0" stroke="#334155" stroke-dasharray="3,3"/>
@@ -110,13 +110,13 @@
 <circle cx="1012.0" cy="158.8" r="3.6" fill="#4ade80"/>
 <text x="1012.0" y="150.8" fill="#86efac" font-size="9.5" text-anchor="middle">4.9G</text>
 <rect x="576" y="324" width="10" height="10" rx="2" fill="#64748b"/>
-<text x="591" y="333" fill="#cbd5e1" font-size="10">Q8_0 Cold UFS Spill (2,040 MiB @ 128k)</text>
+<text x="591" y="333" fill="#cbd5e1" font-size="10">Q8_0 冷 UFS 溢写（128k 为 2,040 MiB）</text>
 <rect x="815" y="324" width="10" height="10" rx="2" fill="#a855f7"/>
-<text x="830" y="333" fill="#cbd5e1" font-size="10">Cold-Q4_0 Spill (1,080 MiB, -47%!)</text>
+<text x="830" y="333" fill="#cbd5e1" font-size="10">冷 Q4_0 溢写（1,080 MiB，-47%）</text>
 <rect x="576" y="342" width="10" height="10" rx="2" fill="#4ade80"/>
-<text x="591" y="351" fill="#cbd5e1" font-size="10">Android MemAvailable (4.9–5.1 GiB free with fdatasync + POSIX_FADV_DONTNEED)</text>
+<text x="591" y="351" fill="#cbd5e1" font-size="10">Android MemAvailable（fdatasync + POSIX_FADV_DONTNEED 后可用 4.9–5.1 GiB）</text>
 <rect x="56" y="378" width="988" height="232" fill="#1e293b" rx="8" stroke="#334155"/>
-<text x="70" y="400" fill="#e2e8f0" font-size="13" font-weight="600">Attention Latency 2k → 128k (ms/tok, lower is better) — v8 Quest 4k Cuts 128k Attention by 20.8× (492.6 ms → 23.7 ms!)</text>
+<text x="70" y="400" fill="#e2e8f0" font-size="13" font-weight="600">2k → 128k 注意力延迟（ms/tok，越低越好）· v8 Quest 4k 在 128k 加速 20.8×（492.6 → 23.7 ms）</text>
 <line x1="102" y1="571.0" x2="1028" y2="571.0" stroke="#334155" stroke-dasharray="3,3"/>
 <text x="96" y="575.0" fill="#94a3b8" font-size="10" text-anchor="end">0ms</text>
 <line x1="102" y1="546.0" x2="1028" y2="546.0" stroke="#334155" stroke-dasharray="3,3"/>
@@ -175,9 +175,9 @@
 <text x="998.0" y="561.1" fill="#6ee7b7" font-size="9" font-weight="700" text-anchor="middle">23.7</text>
 <text x="977.0" y="589" fill="#cbd5e1" font-size="11" text-anchor="middle">128k</text>
 <rect x="74" y="596" width="10" height="9" rx="2" fill="#475569"/>
-<text x="88" y="604" fill="#cbd5e1" font-size="10">v6 Dense Q8_0 (492.6 ms @ 128k)</text>
+<text x="88" y="604" fill="#cbd5e1" font-size="10">v6 稠密 Q8_0（128k 为 492.6 ms）</text>
 <rect x="295" y="596" width="10" height="9" rx="2" fill="#22d3ee"/>
-<text x="309" y="604" fill="#cbd5e1" font-size="10">v7 Exact Dense FlashAttn Turbo (221.8 ms, 2.22×)</text>
+<text x="309" y="604" fill="#cbd5e1" font-size="10">v7 精确稠密 FlashAttn 加速（221.8 ms，2.22×）</text>
 <rect x="590" y="596" width="10" height="9" rx="2" fill="#10b981"/>
-<text x="604" y="604" fill="#cbd5e1" font-size="10">v8 Quest 4k + Cold-Q4 + 6-Core Split-K (23.7 ms, 20.8× faster!)</text>
+<text x="604" y="604" fill="#cbd5e1" font-size="10">v8 Quest 4k + 冷 Q4 + 6 核 Split-K（23.7 ms，快 20.8×）</text>
 </svg>

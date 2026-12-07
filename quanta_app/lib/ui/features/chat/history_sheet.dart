@@ -30,6 +30,7 @@ class _HistorySheetState extends State<HistorySheet> {
           context.tr(
             'Could not open this chat.',
             'Impossible d’ouvrir cette discussion.',
+            '无法打开此对话。',
           ),
         );
       }
@@ -41,17 +42,21 @@ class _HistorySheetState extends State<HistorySheet> {
       context: context,
       builder: (context) => AlertDialog(
         title: Text(
-          context.tr('Delete this chat?', 'Supprimer cette discussion ?'),
+          context.tr(
+            'Delete this chat?',
+            'Supprimer cette discussion ?',
+            '删除此对话？',
+          ),
         ),
         content: Text(chat.title),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
-            child: Text(context.tr('Cancel', 'Annuler')),
+            child: Text(context.tr('Cancel', 'Annuler', '取消')),
           ),
           FilledButton(
             onPressed: () => Navigator.pop(context, true),
-            child: Text(context.tr('Delete', 'Supprimer')),
+            child: Text(context.tr('Delete', 'Supprimer', '删除')),
           ),
         ],
       ),
@@ -66,6 +71,7 @@ class _HistorySheetState extends State<HistorySheet> {
           context.tr(
             'Could not delete this chat.',
             'Impossible de supprimer cette discussion.',
+            '无法删除此对话。',
           ),
         );
       }
@@ -94,12 +100,16 @@ class _HistorySheetState extends State<HistorySheet> {
                 children: [
                   Expanded(
                     child: Text(
-                      context.tr('Chats', 'Discussions'),
+                      context.tr('Chats', 'Discussions', '历史对话'),
                       style: Theme.of(context).textTheme.titleLarge,
                     ),
                   ),
                   IconButton(
-                    tooltip: context.tr('Close history', 'Fermer l’historique'),
+                    tooltip: context.tr(
+                      'Close history',
+                      'Fermer l’historique',
+                      '关闭历史记录',
+                    ),
                     icon: const Icon(Icons.close_rounded),
                     onPressed: () => Navigator.pop(context),
                   ),
@@ -110,6 +120,7 @@ class _HistorySheetState extends State<HistorySheet> {
                   context.tr(
                     'Could not read chat history.',
                     'Impossible de lire l’historique.',
+                    '无法读取历史对话。',
                   ),
                 )
               else if (chats == null || _busy)
@@ -119,6 +130,7 @@ class _HistorySheetState extends State<HistorySheet> {
                   context.tr(
                     'Your chats appear here after the first message.',
                     'Vos discussions s’afficheront ici après le premier message.',
+                    '发送第一条消息后，对话将显示在这里。',
                   ),
                 )
               else
@@ -140,6 +152,7 @@ class _HistorySheetState extends State<HistorySheet> {
                       tooltip: context.tr(
                         'Delete this chat',
                         'Supprimer cette discussion',
+                        '删除此对话',
                       ),
                       icon: const Icon(Icons.delete_outline),
                     ),

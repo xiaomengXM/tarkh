@@ -5,11 +5,7 @@ import '../../domain/models/app_language.dart';
 import 'quanta_theme.dart';
 
 class QuantaMarkdownView extends StatelessWidget {
-  const QuantaMarkdownView({
-    super.key,
-    required this.text,
-    this.onExportCode,
-  });
+  const QuantaMarkdownView({super.key, required this.text, this.onExportCode});
 
   final String text;
   final void Function(String language, String code)? onExportCode;
@@ -256,7 +252,7 @@ class _CodeCard extends StatelessWidget {
                             vertical: 2,
                           ),
                           child: Text(
-                            context.tr('Export', 'Exporter'),
+                            context.tr('Export', 'Exporter', '导出'),
                             style: TextStyle(
                               fontSize: 11.5,
                               fontWeight: FontWeight.w600,
@@ -273,7 +269,7 @@ class _CodeCard extends StatelessWidget {
                         ScaffoldMessenger.of(context).showSnackBar(
                           SnackBar(
                             content: Text(
-                              context.tr('Code copied', 'Code copié'),
+                              context.tr('Code copied', 'Code copié', '代码已复制'),
                             ),
                             duration: const Duration(seconds: 2),
                           ),
@@ -286,7 +282,7 @@ class _CodeCard extends StatelessWidget {
                           vertical: 2,
                         ),
                         child: Text(
-                          context.tr('Copy', 'Copier'),
+                          context.tr('Copy', 'Copier', '复制'),
                           style: TextStyle(
                             fontSize: 11.5,
                             fontWeight: FontWeight.w600,

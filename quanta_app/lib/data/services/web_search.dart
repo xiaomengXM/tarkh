@@ -59,7 +59,10 @@ class WebSearchService {
     final urls = <String>[];
     for (final m in matches) {
       var u = m.group(0) ?? '';
-      while (u.endsWith('.') || u.endsWith(',') || u.endsWith(')') || u.endsWith(';')) {
+      while (u.endsWith('.') ||
+          u.endsWith(',') ||
+          u.endsWith(')') ||
+          u.endsWith(';')) {
         u = u.substring(0, u.length - 1);
       }
       if (u.isNotEmpty && !urls.contains(u)) urls.add(u);
@@ -88,8 +91,14 @@ class WebSearchService {
 
   static String stripHtml(String html) {
     final noScripts = html
-        .replaceAll(RegExp(r'<script[\s\S]*?</script>', caseSensitive: false), ' ')
-        .replaceAll(RegExp(r'<style[\s\S]*?</style>', caseSensitive: false), ' ');
+        .replaceAll(
+          RegExp(r'<script[\s\S]*?</script>', caseSensitive: false),
+          ' ',
+        )
+        .replaceAll(
+          RegExp(r'<style[\s\S]*?</style>', caseSensitive: false),
+          ' ',
+        );
     final plain = noScripts.replaceAll(RegExp(r'<[^>]+>'), ' ');
     return decodeHtmlEntities(plain).replaceAll(RegExp(r'\s+'), ' ').trim();
   }
@@ -181,7 +190,7 @@ class WebSearchService {
 
   Future<List<WebSearchResult>> search(
     String query, {
-    AppLanguage language = AppLanguage.fr,
+    AppLanguage language = AppLanguage.zh,
     int limit = 4,
     Duration timeout = const Duration(seconds: 8),
   }) async {
@@ -210,13 +219,14 @@ class WebSearchService {
           searchQuery,
           limit: limit - results.length,
           timeout: timeout,
+          language: language,
         );
         results.addAll(ddg);
       }
 
       // 3. Automatic Wikipedia REST API fallback if DuckDuckGo returned nothing.
       if (results.isEmpty && searchQuery.isNotEmpty) {
-        final lang = language == AppLanguage.fr ? 'fr' : 'en';
+        final lang = language.name;
         final wiki = await _searchWikipedia(
           httpClient,
           searchQuery,
@@ -270,6 +280,7 @@ class WebSearchService {
   Future<List<WebSearchResult>> _searchDuckDuckGo(
     http.Client client,
     String query, {
+    required AppLanguage language,
     required int limit,
     required Duration timeout,
   }) async {
@@ -278,9 +289,13 @@ class WebSearchService {
       final resp = await client
           .get(
             uri,
-            headers: const {
+            headers: {
               'User-Agent': _userAgent,
-              'Accept-Language': 'fr-FR,fr;q=0.9,en;q=0.8',
+              'Accept-Language': language.text(
+                'en-US,en;q=0.9',
+                'fr-FR,fr;q=0.9,en;q=0.8',
+                'zh-CN,zh;q=0.9,en;q=0.8',
+              ),
             },
           )
           .timeout(timeout);
@@ -327,7 +342,9 @@ class WebSearchService {
     if (results.isEmpty) return userPrompt;
     final date = (now ?? DateTime.now()).toIso8601String().split('T').first;
     final buf = StringBuffer();
-    if (language == AppLanguage.fr) {
+    if (language == AppLanguage.zh) {
+      buf.writeln('[实时联网搜索结果 — $date]');
+    } else if (language == AppLanguage.fr) {
       buf.writeln('[Résultats de recherche Web en direct — $date]');
     } else {
       buf.writeln('[Live Web Search Results — $date]');
@@ -342,7 +359,10 @@ class WebSearchService {
       buf.writeln('    URL: ${r.url}');
     }
     buf.writeln();
-    if (language == AppLanguage.fr) {
+    if (language == AppLanguage.zh) {
+      buf.writeln('请根据这些实时联网搜索结果准确回答以下问题，并用 [1]、[2] 引用相关来源。');
+      buf.writeln('问题：$userPrompt');
+    } else if (language == AppLanguage.fr) {
       buf.writeln(
         'Utilise ces résultats web vérifiés pour répondre précisément à la question suivante et cite les sources pertinentes entre crochets [1], [2].',
       );

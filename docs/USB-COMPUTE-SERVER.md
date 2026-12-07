@@ -1,28 +1,28 @@
-# Using Your Phone as a USB-C Compute Server (VS Code, OpenCode, Claude Code)
+# 将手机用作 USB-C 计算服务器（VS Code、OpenCode、Claude Code）
 
-**Tarkh** turns any modern Android smartphone into a **100% private, zero-cloud, OpenAI-compatible USB inference server** (`20–25+ tok/s` on Snapdragon 8 Gen 3, up to `128k` context).
+**Tarkh** 可将现代 Android 手机变成**完全私密、无需云端、兼容 OpenAI 的 USB 推理服务器**（上游在骁龙 8 Gen 3 上报告 `20–25+ tok/s`，最高 `128k` 上下文）。
 
-Plug your phone in via USB-C and point **OpenCode (in VS Code or terminal)**, **Claude Code**, **Continue.dev**, **Aider**, or any OpenAI SDK straight at your phone.
+通过 USB-C 连接手机，即可让 **OpenCode（VS Code 或终端）**、**Claude Code**、**Continue.dev**、**Aider** 或任意 OpenAI SDK 直接使用手机推理。
 
 ---
 
-## Quick Start (30 Seconds)
+## 快速开始（30 秒）
 
-### 1. Enable USB Debugging & Open Tarkh on Your Phone
-1. Enable **Settings → Developer Options → USB Debugging** on Android and plug in USB-C.
-2. Open **Tarkh**, load a fast model (recommended: `Inkling-2-Mini-Tarkh-REAP-80E-K4.gguf` or `Inkling-2-Mini-Tarkh-Apex-Speed-K6.gguf`).
-3. Tap **Models → USB Server**. Tarkh shows:
-   - The **ADB forward command**: `adb -d forward tcp:8080 tcp:<phone_port>`
-   - The **OpenAI Base URL**: `http://127.0.0.1:8080/v1`
-   - A fresh per-session **API Key** (RAM-only, never written to disk) + 1-tap copy for OpenCode config.
+### 1. 启用 USB 调试并打开 Tarkh
+1. 在 Android 的 **设置 → 开发者选项 → USB 调试** 中启用调试，再连接 USB-C。
+2. 打开 **Tarkh** 并加载快速模型（推荐： `Inkling-2-Mini-Tarkh-REAP-80E-K4.gguf` 或 `Inkling-2-Mini-Tarkh-Apex-Speed-K6.gguf`）。
+3. 点击 **模型与引擎 → USB 服务器**，界面会显示：
+   - **ADB 转发命令**： `adb -d forward tcp:8080 tcp:<phone_port>`
+   - **OpenAI API 基础地址**： `http://127.0.0.1:8080/v1`
+   - 本会话新生成的 **API 密钥**（仅保存在 RAM，不落盘），以及 OpenCode 配置的一键复制按钮。
 
-### 2. Open the USB Tunnel on Your Laptop (1 Command)
+### 2. 在电脑上用一条命令建立 USB 隧道
 ```bash
 ./bin/tarkh-usb-connect.sh <phone_port>
 ```
-*(Or manually: `adb -d forward tcp:8080 tcp:<phone_port>`)*
+*（也可手动执行：`adb -d forward tcp:8080 tcp:<phone_port>`）*
 
-Verify the connection:
+验证连接：
 ```bash
 curl -s http://127.0.0.1:8080/v1/models \
   -H "Authorization: Bearer <SESSION_API_KEY>"
@@ -30,11 +30,11 @@ curl -s http://127.0.0.1:8080/v1/models \
 
 ---
 
-## Connect to OpenCode (VS Code Integrated Terminal or CLI)
+## 连接 OpenCode（VS Code 集成终端或 CLI）
 
-> **Important tip for mobile speed:** OpenCode's default `build` agent injects ~10,000–12,000 tokens of cloud tool schemas on every turn. Define a lightweight `"phone"` agent below (`"tools": { "*": false }`) so your phone answers in **1–2 seconds** instead of waiting on a huge cloud tool prompt.
+> **移动端速度提示：** OpenCode 默认 `build` 智能体每轮会注入约 10,000–12,000 词元的云端工具定义。可使用下方轻量 `"phone"` 智能体（`"tools": { "*": false }`）减少提示词开销。上游给出的响应时间为 **1–2 秒**，实际受模型、输入长度与设备影响。
 
-Add `tarkh-phone` and the `phone` agent to `~/.config/opencode/opencode.json`:
+将 `tarkh-phone` 服务和 `phone` 智能体加入 `~/.config/opencode/opencode.json`：
 
 ```json
 {
@@ -43,7 +43,7 @@ Add `tarkh-phone` and the `phone` agent to `~/.config/opencode/opencode.json`:
   "provider": {
     "tarkh-phone": {
       "npm": "@ai-sdk/openai-compatible",
-      "name": "Tarkh Phone USB Compute",
+      "name": "Tarkh 手机 USB 计算",
       "options": {
         "baseURL": "http://127.0.0.1:8080/v1",
         "apiKey": "<SESSION_API_KEY>"
@@ -58,29 +58,29 @@ Add `tarkh-phone` and the `phone` agent to `~/.config/opencode/opencode.json`:
   },
   "agent": {
     "phone": {
-      "description": "Fast low-overhead coding assistant powered by Tarkh over USB-C",
+      "description": "通过 USB-C 使用 Tarkh 的快速低开销编程助手",
       "model": "tarkh-phone/Inkling-2-Mini-Tarkh-REAP-80E-K4",
-      "prompt": "You are Tarkh, a fast, direct coding assistant running locally on a smartphone over USB-C. Give concise, accurate answers.",
+      "prompt": "你是 Tarkh，通过 USB-C 在手机本地运行的快速编程助手。请简洁、直接、准确地回答。",
       "tools": { "*": false }
     }
   }
 }
 ```
 
-Then open VS Code's terminal (or any terminal) and run:
+打开 VS Code 终端（或任意终端），执行：
 ```bash
-# Interactive TUI chat
+# 交互式终端聊天
 opencode --agent phone
 
-# Or single-shot CLI question
-opencode run --agent phone "Explain how RateLimiter works in app.py"
+# 或通过 CLI 单次提问
+opencode run --agent phone "解释 app.py 中 RateLimiter 的工作原理"
 ```
 
 ---
 
-## Connect to Claude Code, Aider, or Continue.dev
+## 连接 Claude Code、Aider 或 Continue.dev
 
-For tools that speak OpenAI Chat Completions directly (`Aider`, `Continue.dev`, `Codex CLI`, OpenAI Python/JS SDKs):
+对于直接支持 OpenAI Chat Completions 的工具（`Aider`、`Continue.dev`、`Codex CLI`、OpenAI Python/JS SDK）：
 
 ```bash
 export OPENAI_BASE_URL="http://127.0.0.1:8080/v1"
@@ -88,7 +88,7 @@ export OPENAI_API_KEY="<SESSION_API_KEY>"
 export OPENAI_MODEL="Inkling-2-Mini-Tarkh-REAP-80E-K4"
 ```
 
-For **Claude Code** (via a local Anthropic-to-OpenAI LiteLLM bridge):
+对于 **Claude Code**，通过本机 LiteLLM 桥接 Anthropic 与 OpenAI 接口：
 ```bash
 litellm --model openai/Inkling-2-Mini-Tarkh-REAP-80E-K4 \
   --api_base http://127.0.0.1:8080/v1 \
@@ -100,11 +100,11 @@ ANTHROPIC_BASE_URL=http://127.0.0.1:4000 claude
 
 ---
 
-## Security & Teardown
+## 访问边界与断开连接
 
-- The phone server binds **strictly to `127.0.0.1`** — it is never exposed on Wi-Fi or LAN.
-- Access is only possible over the physical USB cable via `adb forward` and requires the per-session bearer token (when started from the Tarkh app).
-- When finished, tear down the tunnel cleanly:
+- 手机服务**仅绑定 `127.0.0.1`**，不直接暴露到 Wi-Fi 或局域网。
+- 使用实体 USB 连接，通过 `adb forward` 访问。从 Tarkh 应用启动时还需提供本会话的 Bearer 令牌。
+- 使用完毕后移除端口转发：
   ```bash
   adb -d forward --remove tcp:8080
   ```

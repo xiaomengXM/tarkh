@@ -302,7 +302,7 @@ def main():
         save()
     print(output)
     if results.get("gpu_error"):
-        print(f"GPU trial failed, CPU baseline retained: {results['gpu_error']}")
+        print(f"GPU 测试失败，保留 CPU 基线： {results['gpu_error']}")
         return 2
     return 0
 

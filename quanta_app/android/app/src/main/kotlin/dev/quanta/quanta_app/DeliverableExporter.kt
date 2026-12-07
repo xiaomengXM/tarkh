@@ -33,7 +33,7 @@ internal object DeliverableExporter {
 
         val stamp = SimpleDateFormat("yyyyMMdd-HHmmss", Locale.US).format(Date())
         val slug = title.lowercase(Locale.US)
-            .replace(Regex("[^a-z0-9]+"), "-")
+            .replace(Regex("[^\\p{L}\\p{N}]+"), "-")
             .trim('-')
             .take(36)
             .ifEmpty { "quanta-export" }
@@ -48,8 +48,8 @@ internal object DeliverableExporter {
 
         val outFile = File(dir, "$slug-$stamp.$ext")
         when (format) {
-            "pdf" -> writePdf(outFile, title, content)
-            "pptx" -> writePptx(outFile, title, content)
+            "pdf" -> writePdf(outFile, title, content, strings)
+            "pptx" -> writePptx(outFile, title, content, strings)
             else -> outFile.writeText(content, Charsets.UTF_8)
         }
 
@@ -62,7 +62,7 @@ internal object DeliverableExporter {
         }
         val chooser = Intent.createChooser(
             share,
-            strings.text("Export deliverable", "Exporter le livrable"),
+            strings.text("Export deliverable", "Exporter le livrable", "导出文件"),
         ).apply {
             addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         }
@@ -100,7 +100,7 @@ internal object DeliverableExporter {
         else -> "txt"
     }
 
-    private fun writePdf(outFile: File, title: String, markdown: String) {
+    private fun writePdf(outFile: File, title: String, markdown: String, strings: NativeStrings) {
         val pageW = 595 // A4 points
         val pageH = 842
         val margin = 44
@@ -126,7 +126,7 @@ internal object DeliverableExporter {
         }
 
         fun finishPage() {
-            canvas.drawText("Tarkh · Page $pageNum", margin.toFloat(), (pageH - 22).toFloat(), footerPaint)
+            canvas.drawText(strings.text("Tarkh · Page $pageNum", "Tarkh · Page $pageNum", "Tarkh · 第 $pageNum 页"), margin.toFloat(), (pageH - 22).toFloat(), footerPaint)
             doc.finishPage(page)
         }
 
@@ -210,7 +210,7 @@ internal object DeliverableExporter {
         }
 
         // Document title + accent bar
-        drawWrapped(title.ifBlank { "Tarkh Document" }, titlePaint, extraAfter = 6f)
+        drawWrapped(title.ifBlank { strings.text("Tarkh Document", "Document Tarkh", "Tarkh 文档") }, titlePaint, extraAfter = 6f)
         canvas.drawRect(margin.toFloat(), y - 2f, (margin + 72).toFloat(), y + 1f, accentPaint)
         y += 12f
 
@@ -261,9 +261,9 @@ internal object DeliverableExporter {
 
     private data class SlideData(val title: String, val bullets: MutableList<String>)
 
-    private fun writePptx(outFile: File, deckTitle: String, markdown: String) {
+    private fun writePptx(outFile: File, deckTitle: String, markdown: String, strings: NativeStrings) {
         val slides = mutableListOf<SlideData>()
-        var current = SlideData(deckTitle.ifBlank { "Tarkh Presentation" }, mutableListOf())
+        var current = SlideData(deckTitle.ifBlank { strings.text("Tarkh Presentation", "Présentation Tarkh", "Tarkh 演示文稿") }, mutableListOf())
         val lines = markdown.replace("\r\n", "\n").split('\n')
         var inCode = false
         for (raw in lines) {
@@ -287,7 +287,7 @@ internal object DeliverableExporter {
                     current.bullets.add(text.take(220))
                     if (current.bullets.size >= 7) {
                         slides.add(current)
-                        current = SlideData("${current.title} (cont.)", mutableListOf())
+                        current = SlideData("${current.title}${strings.text(" (cont.)", " (suite)", "（续）")}", mutableListOf())
                     }
                 }
             }
@@ -405,8 +405,8 @@ $presRels
       <a:hlink><a:srgbClr val="2563EB"/></a:hlink><a:folHlink><a:srgbClr val="6366F1"/></a:folHlink>
     </a:clrScheme>
     <a:fontScheme name="QuantaFont">
-      <a:majorFont><a:latin typeface="Calibri"/><a:ea typeface=""/><a:cs typeface=""/></a:majorFont>
-      <a:minorFont><a:latin typeface="Calibri"/><a:ea typeface=""/><a:cs typeface=""/></a:minorFont>
+      <a:majorFont><a:latin typeface="Calibri"/><a:ea typeface="Microsoft YaHei"/><a:cs typeface=""/></a:majorFont>
+      <a:minorFont><a:latin typeface="Calibri"/><a:ea typeface="Microsoft YaHei"/><a:cs typeface=""/></a:minorFont>
     </a:fontScheme>
     <a:fmtScheme name="QuantaFmt">
       <a:fillStyleLst><a:solidFill><a:schemeClr val="phClr"/></a:solidFill><a:solidFill><a:schemeClr val="phClr"/></a:solidFill><a:solidFill><a:schemeClr val="phClr"/></a:solidFill></a:fillStyleLst>
@@ -421,9 +421,9 @@ $presRels
             slides.forEachIndexed { idx, slide ->
                 val num = idx + 1
                 val bulletsXml = slide.bullets.joinToString("\n") { b ->
-                    """          <a:p><a:pPr marL="285750" indent="-285750"><a:buChar char="•"/></a:pPr><a:r><a:rPr lang="en-US" sz="2000"><a:solidFill><a:srgbClr val="1E293B"/></a:solidFill></a:rPr><a:t>${xmlEsc(b)}</a:t></a:r></a:p>"""
+                    """          <a:p><a:pPr marL="285750" indent="-285750"><a:buChar char="•"/></a:pPr><a:r><a:rPr lang="${strings.localeTag}" sz="2000"><a:solidFill><a:srgbClr val="1E293B"/></a:solidFill></a:rPr><a:t>${xmlEsc(b)}</a:t></a:r></a:p>"""
                 }.ifBlank {
-                    """          <a:p><a:r><a:rPr lang="en-US" sz="2000"><a:solidFill><a:srgbClr val="64748B"/></a:solidFill></a:rPr><a:t>Generated locally by Tarkh</a:t></a:r></a:p>"""
+                    """          <a:p><a:r><a:rPr lang="${strings.localeTag}" sz="2000"><a:solidFill><a:srgbClr val="64748B"/></a:solidFill></a:rPr><a:t>${xmlEsc(strings.text("Generated locally by Tarkh", "Généré localement par Tarkh", "由 Tarkh 在本机生成"))}</a:t></a:r></a:p>"""
                 }
                 put(
                     "ppt/slides/slide$num.xml",
@@ -442,7 +442,7 @@ $presRels
         <p:nvSpPr><p:cNvPr id="3" name="Title"/><p:cNvSpPr/><p:nvPr/></p:nvSpPr>
         <p:spPr><a:xfrm><a:off x="685800" y="457200"/><a:ext cx="10820400" cy="914400"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></p:spPr>
         <p:txBody><a:bodyPr wrap="square"/><a:lstStyle/>
-          <a:p><a:r><a:rPr lang="en-US" sz="3200" b="1"><a:solidFill><a:srgbClr val="0F172A"/></a:solidFill></a:rPr><a:t>${xmlEsc(slide.title)}</a:t></a:r></a:p>
+          <a:p><a:r><a:rPr lang="${strings.localeTag}" sz="3200" b="1"><a:solidFill><a:srgbClr val="0F172A"/></a:solidFill></a:rPr><a:t>${xmlEsc(slide.title)}</a:t></a:r></a:p>
         </p:txBody>
       </p:sp>
       <p:sp>
@@ -456,7 +456,7 @@ $bulletsXml
         <p:nvSpPr><p:cNvPr id="5" name="Footer"/><p:cNvSpPr/><p:nvPr/></p:nvSpPr>
         <p:spPr><a:xfrm><a:off x="685800" y="6324600"/><a:ext cx="10820400" cy="342900"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></p:spPr>
         <p:txBody><a:bodyPr/><a:lstStyle/>
-          <a:p><a:r><a:rPr lang="en-US" sz="1100"><a:solidFill><a:srgbClr val="64748B"/></a:solidFill></a:rPr><a:t>Tarkh Local AI · Slide $num / ${slides.size}</a:t></a:r></a:p>
+          <a:p><a:r><a:rPr lang="${strings.localeTag}" sz="1100"><a:solidFill><a:srgbClr val="64748B"/></a:solidFill></a:rPr><a:t>${xmlEsc(strings.text("Tarkh Local AI · Slide $num / ${slides.size}", "Tarkh IA locale · Diapositive $num / ${slides.size}", "Tarkh 本地 AI · 第 $num / ${slides.size} 页"))}</a:t></a:r></a:p>
         </p:txBody>
       </p:sp>
     </p:spTree>

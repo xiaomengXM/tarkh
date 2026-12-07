@@ -13,7 +13,7 @@ fi
 ndk=${ANDROID_NDK_HOME:-"$sdk/ndk/28.2.13676358"}
 toolchain="$ndk/build/cmake/android.toolchain.cmake"
 if [[ ! -f "$toolchain" ]]; then
-  echo 'Android NDK 28.2.13676358 introuvable. Définissez ANDROID_NDK_HOME.' >&2
+  echo '找不到 Android NDK 28.2.13676358，请设置 ANDROID_NDK_HOME。' >&2
   exit 1
 fi
 
@@ -65,7 +65,7 @@ build_engine() {
 
 strip=$(find "$ndk/toolchains/llvm/prebuilt" -path '*/bin/llvm-strip' -print -quit)
 for abi in "${abis[@]}"; do
-  case "$abi" in arm64-v8a|x86_64) ;; *) echo "Invalid Android ABI: $abi" >&2; exit 1 ;; esac
+  case "$abi" in arm64-v8a|x86_64) ;; *) echo "无效的 Android ABI： $abi" >&2; exit 1 ;; esac
   build="$work/build/$revision-$source_key/$abi"
   build_engine "$abi" libquanta_engine.so "$build"
   if [[ "$abi" = arm64-v8a ]]; then

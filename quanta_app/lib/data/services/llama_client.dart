@@ -9,12 +9,13 @@ import '../../domain/models/chat_settings.dart';
 import '../../domain/models/exposure_policy.dart';
 
 class LlamaException implements Exception {
-  const LlamaException(this.message, [this.french]);
+  const LlamaException(this.message, [this.french, this.chinese]);
   final String message;
   final String? french;
+  final String? chinese;
 
   String localized(AppLanguage language) =>
-      language.text(message, french ?? message);
+      language.text(message, french ?? message, chinese ?? message);
 
   @override
   String toString() => message;
@@ -88,7 +89,11 @@ Map<String, dynamic> buildChatRequest({
       settings.temperature < 0 ||
       settings.temperature > 2) {
     throw FormatException(
-      settings.language.text('Invalid temperature', 'Température invalide'),
+      settings.language.text(
+        'Invalid temperature',
+        'Température invalide',
+        '温度值无效',
+      ),
     );
   }
   if (settings.maxTokens < 1 || settings.maxTokens > 131072) {
@@ -96,6 +101,7 @@ Map<String, dynamic> buildChatRequest({
       settings.language.text(
         'Invalid response length',
         'Taille de réponse invalide',
+        '响应长度无效',
       ),
     );
   }
@@ -104,6 +110,7 @@ Map<String, dynamic> buildChatRequest({
       settings.language.text(
         "Unknown reasoning effort",
         "Niveau d’effort inconnu",
+        '未知的推理强度',
       ),
     );
   }
@@ -120,6 +127,7 @@ Map<String, dynamic> buildChatRequest({
         settings.language.text(
           '${file.name} exceeds 8 MiB.',
           '${file.name} dépasse 8 Mio.',
+          '${file.name} 超过 8 MiB。',
         ),
       );
     }
@@ -130,6 +138,7 @@ Map<String, dynamic> buildChatRequest({
           settings.language.text(
             'Image data is missing',
             'Données de l’image absentes',
+            '缺少图像数据',
           ),
         );
       }
@@ -143,6 +152,7 @@ Map<String, dynamic> buildChatRequest({
         'text': settings.language.text(
           '[Attachment: ${file.name}]\n${file.text ?? ''}\n[End of attachment]',
           '[Pièce jointe : ${file.name}]\n${file.text ?? ''}\n[Fin de la pièce jointe]',
+          '[附件：${file.name}]\n${file.text ?? ''}\n[附件结束]',
         ),
       });
     }
@@ -150,7 +160,7 @@ Map<String, dynamic> buildChatRequest({
 
   if (content.isEmpty && images.isEmpty) {
     throw FormatException(
-      settings.language.text('Empty message', 'Message vide'),
+      settings.language.text('Empty message', 'Message vide', '消息不能为空'),
     );
   }
 
@@ -321,6 +331,7 @@ class LlamaClient {
       throw const LlamaException(
         'The server did not return an OpenAI model list.',
         'Le serveur ne renvoie pas une liste de modèles OpenAI.',
+        '服务器未返回 OpenAI 格式的模型列表。',
       );
     }
     final legacy = response['models'];
@@ -440,6 +451,7 @@ class LlamaClient {
       throw const LlamaException(
         'Invalid engine response.',
         'Réponse du moteur invalide.',
+        '引擎响应无效。',
       );
     }
     return value;
@@ -470,6 +482,7 @@ class LlamaClient {
       trimmed.isEmpty || trimmed.startsWith('<')
           ? 'Le moteur a répondu HTTP $status.'
           : null,
+      trimmed.isEmpty || trimmed.startsWith('<') ? '引擎返回 HTTP $status。' : null,
     );
   }
 
@@ -634,6 +647,7 @@ class LlamaClient {
         throw const LlamaException(
           'Missing throughput in the response.',
           'Débit introuvable dans la réponse.',
+          '响应中缺少吞吐量数据。',
         );
       }
       tps = tokens / elapsed;

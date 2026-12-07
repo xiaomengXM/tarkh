@@ -19,7 +19,7 @@ import 'package:quanta_app/ui/features/chat/chat_view_model.dart';
 import 'package:quanta_app/ui/features/models/usb_dialog.dart';
 
 class _FakePrefsStore extends PrefsStore {
-  ChatSettings _stored = const ChatSettings();
+  ChatSettings _stored = const ChatSettings(language: AppLanguage.en);
 
   @override
   Future<ChatSettings> load() async => _stored;
@@ -102,6 +102,35 @@ class _SlotClient extends _FakeLlamaClient {
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
+
+  testWidgets(
+    'Chinese UI switches to English and French without changing API enums',
+    (tester) async {
+      final vm = ChatViewModel(
+        client: _FakeLlamaClient(),
+        prefsStore: _FakePrefsStore(),
+        nativeEngine: _FakeNativeEngine(),
+      );
+      addTearDown(vm.dispose);
+      await vm.init();
+      await tester.pumpWidget(QuantaApp(viewModel: vm));
+      vm.updateSettings(vm.settings.copyWith(language: AppLanguage.zh));
+      await tester.pumpAndSettle();
+      expect(find.byTooltip('设置'), findsOneWidget);
+      expect(find.byTooltip('发送'), findsOneWidget);
+      expect(find.text('思考：开'), findsOneWidget);
+      expect(vm.requestSettings.effort, 'high');
+      vm.updateSettings(vm.settings.copyWith(language: AppLanguage.fr));
+      await tester.pumpAndSettle();
+      expect(find.byTooltip('Réglages'), findsOneWidget);
+      expect(find.byTooltip('Envoyer'), findsOneWidget);
+      vm.updateSettings(vm.settings.copyWith(language: AppLanguage.en));
+      await tester.pumpAndSettle();
+      expect(find.byTooltip('Settings'), findsOneWidget);
+      expect(find.byTooltip('Send'), findsOneWidget);
+    },
+  );
+
   test(
     'embedded turns wait for slot save and preserve the new user message',
     () async {
@@ -382,12 +411,12 @@ void main() {
 
       expect(find.text('Tarkh'), findsOneWidget);
       expect(find.textContaining('Inkling-2-Mini-phone-QM'), findsOneWidget);
-      expect(find.text('Think : on'), findsOneWidget);
+      expect(find.text('Think: on'), findsOneWidget);
 
       // Toggle quick Think chip
-      await tester.tap(find.text('Think : on'));
+      await tester.tap(find.text('Think: on'));
       await tester.pump();
-      expect(find.text('Think : off'), findsOneWidget);
+      expect(find.text('Think: off'), findsOneWidget);
 
       // Send a prompt
       await tester.enterText(find.byType(TextField), 'Salut Tarkh');
@@ -497,17 +526,14 @@ void main() {
       await tester.pumpWidget(QuantaApp(viewModel: vm));
       await tester.pumpAndSettle();
 
-      await tester.tap(find.text('Choose a GGUF model'));
+      await tester.tap(find.text('选择模型'));
       await tester.pumpAndSettle();
 
-      expect(find.text('Phone memory'), findsOneWidget);
-      expect(find.text('Optimized ARM engine'), findsOneWidget);
-      expect(find.text('Keep chat cache'), findsOneWidget);
-      expect(find.text('32 of 256 MiB on this device'), findsOneWidget);
-      expect(
-        find.text('Phone is warm: speed may decrease'),
-        findsOneWidget,
-      );
+      expect(find.text('手机内存'), findsOneWidget);
+      expect(find.text('已优化的 ARM 引擎'), findsOneWidget);
+      expect(find.text('保留对话缓存'), findsOneWidget);
+      expect(find.text('本机已使用 32 / 256 MiB'), findsOneWidget);
+      expect(find.text('手机温度较高，速度可能下降'), findsOneWidget);
     },
   );
 }

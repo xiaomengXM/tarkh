@@ -153,7 +153,7 @@ int main(int argc, char ** argv) {
     }
 
     if (model_path.empty()) {
-        std::fprintf(stderr, "Usage: quanta_core --model <path.gguf> [--port P | --decode N] [--threads N] [--ctx N]\n");
+        std::fprintf(stderr, "用法：quanta_core --model <path.gguf> [--port P | --decode N] [--threads N] [--ctx N]\n");
         return 1;
     }
 

@@ -59,11 +59,13 @@ class ExposurePolicy {
         ? language.text(
             'Enter a valid HTTP or HTTPS address.',
             'Saisissez une adresse HTTP ou HTTPS valide.',
+            '请输入有效的 HTTP 或 HTTPS 地址。',
           )
         : !loopback && apiKey.trim().isEmpty
         ? language.text(
             'An API key is required for addresses outside loopback.',
             'Une clé API est obligatoire hors de la boucle locale.',
+            '连接非本机回环地址时必须提供 API 密钥。',
           )
         : null;
 

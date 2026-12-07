@@ -46,7 +46,7 @@ class MainActivity : FlutterActivity() {
         channel.setMethodCallHandler { call, result ->
             when (call.method) {
                 "available" -> result.success(engine.available)
-                "language" -> { strings.french = call.arguments == "fr"; result.success(null) }
+                "language" -> { strings.language = call.arguments as? String ?: "zh"; result.success(null) }
                 "extractDocument" -> run(result) {
                     val extension = requireNotNull(call.argument<String>("extension"))
                     require(extension == "pdf" || extension == "docx" || extension == "pptx")
@@ -58,7 +58,7 @@ class MainActivity : FlutterActivity() {
                     DeliverableExporter.exportAndShare(
                         applicationContext,
                         requireNotNull(call.argument<String>("format")),
-                        call.argument<String>("title") ?: "Tarkh Document",
+                        call.argument<String>("title") ?: strings.text("Tarkh Document", "Document Tarkh", "Tarkh 文档"),
                         requireNotNull(call.argument<String>("content")),
                         call.argument<String>("language"),
                         strings,
@@ -73,7 +73,7 @@ class MainActivity : FlutterActivity() {
                 "list" -> run(result) { library.entries().map { it.toMap() } }
                 "delete" -> run(result) {
                     val id = requireNotNull(call.argument<String>("id"))
-                    check(!engine.uses(id)) { strings.text("Unload the model before removing a file it uses.", "Déchargez le modèle avant de supprimer un fichier utilisé.") }
+                    check(!engine.uses(id)) { strings.text("Unload the model before removing a file it uses.", "Déchargez le modèle avant de supprimer un fichier utilisé.", "请先卸载模型，再移除其使用的文件。") }
                     library.delete(id)
                 }
                 "start" -> run(result) {
@@ -114,7 +114,7 @@ class MainActivity : FlutterActivity() {
 
     private fun pickModels(result: MethodChannel.Result) {
         if (importResult != null) {
-            result.error("busy", strings.text("An import is already running.", "Un import est déjà en cours."), null)
+            result.error("busy", strings.text("An import is already running.", "Un import est déjà en cours.", "已有导入任务正在运行。"), null)
             return
         }
         importResult = result

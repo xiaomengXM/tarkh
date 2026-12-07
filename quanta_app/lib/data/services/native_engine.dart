@@ -28,8 +28,8 @@ class LocalModel {
   final int parts;
 
   String sizeLabel(AppLanguage language) => bytes >= 1024 * 1024 * 1024
-      ? '${(bytes / (1024 * 1024 * 1024)).toStringAsFixed(2)} ${language.text('GiB', 'Gio')}'
-      : '${(bytes / (1024 * 1024)).toStringAsFixed(0)} ${language.text('MiB', 'Mio')}';
+      ? '${(bytes / (1024 * 1024 * 1024)).toStringAsFixed(2)} ${language.text('GiB', 'Gio', 'GiB')}'
+      : '${(bytes / (1024 * 1024)).toStringAsFixed(0)} ${language.text('MiB', 'Mio', 'MiB')}';
 }
 
 typedef EngineSession = ({int port, String key, String? projector});

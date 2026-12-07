@@ -46,7 +46,7 @@ def main():
     if args.host not in ("127.0.0.1", "localhost", "::1"):
         raise SystemExit("la page reste sur la boucle locale")
     server = ThreadingHTTPServer((args.host, args.port), Handler)
-    print(f"Tarkh http://{args.host}:{args.port}/", flush=True)
+    print(f"Tarkh 服务地址：http://{args.host}:{args.port}/", flush=True)
     server.serve_forever()
 
 

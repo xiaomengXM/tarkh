@@ -14,7 +14,7 @@ internal object DocumentText {
     private const val maxCharacters = 120_000
 
     fun extract(context: Context, bytes: ByteArray, extension: String, strings: NativeStrings): String {
-        require(bytes.size <= maxBytes) { strings.text("The document exceeds 8 MiB.", "Le document dépasse 8 Mio.") }
+        require(bytes.size <= maxBytes) { strings.text("The document exceeds 8 MiB.", "Le document dépasse 8 Mio.", "文档超过 8 MiB。") }
         val temporary = File.createTempFile("quanta-document-", ".$extension", context.cacheDir)
         try {
             temporary.writeBytes(bytes)
@@ -22,9 +22,9 @@ internal object DocumentText {
                 "pdf" -> pdfText(temporary, strings)
                 "docx" -> wordText(temporary, strings)
                 "pptx" -> pptxText(temporary, strings)
-                else -> error(strings.text("Unknown document format.", "Format de document inconnu."))
+                else -> error(strings.text("Unknown document format.", "Format de document inconnu.", "未知的文档格式。"))
             }.trim()
-            check(text.isNotEmpty()) { strings.text("No readable text was found in this document.", "Aucun texte lisible dans ce document.") }
+            check(text.isNotEmpty()) { strings.text("No readable text was found in this document.", "Aucun texte lisible dans ce document.", "未在文档中找到可读文本。") }
             return text
         } finally {
             temporary.delete()
@@ -32,7 +32,7 @@ internal object DocumentText {
     }
 
     private fun pdfText(file: File, strings: NativeStrings): String {
-        check(Build.VERSION.SDK_INT >= 35) { strings.text("PDF text extraction requires Android 15 or later.", "L’extraction PDF nécessite Android 15 ou ultérieur.") }
+        check(Build.VERSION.SDK_INT >= 35) { strings.text("PDF text extraction requires Android 15 or later.", "L’extraction PDF nécessite Android 15 ou ultérieur.", "提取 PDF 文本需要 Android 15 或更高版本。") }
         return ParcelFileDescriptor.open(file, ParcelFileDescriptor.MODE_READ_ONLY).use { descriptor ->
             PdfRenderer(descriptor).use { pdf ->
                 buildString {
@@ -57,8 +57,8 @@ internal object DocumentText {
     private fun wordText(file: File, strings: NativeStrings): String {
         return ZipFile(file).use { document ->
             val body = document.getEntry("word/document.xml")
-                ?: error(strings.text("The file does not contain a valid Word document.", "Le fichier ne contient pas de document Word valide."))
-            check(body.size in 1..maxBytes.toLong()) { strings.text("The Word document content is too large.", "Le contenu Word est trop volumineux.") }
+                ?: error(strings.text("The file does not contain a valid Word document.", "Le fichier ne contient pas de document Word valide.", "此文件不包含有效的 Word 文档。"))
+            check(body.size in 1..maxBytes.toLong()) { strings.text("The Word document content is too large.", "Le contenu Word est trop volumineux.", "Word 文档内容过大。") }
             document.getInputStream(body).use { stream ->
                 val xml = Xml.newPullParser()
                 xml.setFeature(XmlPullParser.FEATURE_PROCESS_NAMESPACES, true)
@@ -93,7 +93,7 @@ internal object DocumentText {
                     Regex("slide(\\d+)\\.xml$").find(it.name)?.groupValues?.get(1)?.toIntOrNull() ?: 0
                 }
             check(slideEntries.isNotEmpty()) {
-                strings.text("The file does not contain PowerPoint slides.", "Le fichier ne contient aucune diapositive PowerPoint.")
+                strings.text("The file does not contain PowerPoint slides.", "Le fichier ne contient aucune diapositive PowerPoint.", "此文件不包含 PowerPoint 幻灯片。")
             }
             buildString {
                 slideEntries.forEachIndexed { idx, entry ->
@@ -120,6 +120,6 @@ internal object DocumentText {
     }
 
     private fun checkLength(length: Int, strings: NativeStrings) {
-        check(length <= maxCharacters) { strings.text("The text is too long. Attach an excerpt or a shorter document.", "Le texte est trop long. Joignez un extrait ou un document plus court.") }
+        check(length <= maxCharacters) { strings.text("The text is too long. Attach an excerpt or a shorter document.", "Le texte est trop long. Joignez un extrait ou un document plus court.", "文本过长，请选择摘录或更短的文档。") }
     }
 }

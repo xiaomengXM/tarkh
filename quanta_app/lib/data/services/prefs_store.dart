@@ -75,9 +75,7 @@ class PrefsStore {
       think: prefs.getBool(_kThink) ?? true,
       webSearch: prefs.getBool(_kWebSearch) ?? false,
       themeMode: themeMode,
-      language: prefs.getString(_kLanguage) == 'fr'
-          ? AppLanguage.fr
-          : AppLanguage.en,
+      language: AppLanguage.fromCode(prefs.getString(_kLanguage)),
     );
   }
 

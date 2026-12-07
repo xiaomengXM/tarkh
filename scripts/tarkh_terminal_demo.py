@@ -26,10 +26,10 @@ def main():
     args = ap.parse_args()
 
     print(f"{BOLD}{CYAN}╔══════════════════════════════════════════════════════════════════════╗{RESET}")
-    print(f"{BOLD}{CYAN}║  TARKH ARM64 ENGINE · Qwen4-35B-A3B · Samsung Galaxy S24 Ultra 12GB ║{RESET}")
+    print(f"{BOLD}{CYAN}║  TARKH ARM64 引擎 · Qwen4-35B-A3B · Samsung Galaxy S24 Ultra 12GB ║{RESET}")
     print(f"{BOLD}{CYAN}╚══════════════════════════════════════════════════════════════════════╝{RESET}")
-    print(f"{DIM}Endpoint: {args.url} | Model: {args.model}{RESET}")
-    print(f"{YELLOW}▶ Prompt:{RESET} {args.prompt}\n")
+    print(f"{DIM}服务地址： {args.url} | 模型： {args.model}{RESET}")
+    print(f"{YELLOW}▶ 提示词：{RESET} {args.prompt}\n")
     sys.stdout.flush()
 
     payload = {

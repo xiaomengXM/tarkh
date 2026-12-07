@@ -40,7 +40,7 @@ class ChatSettings {
     this.think = true,
     this.webSearch = false,
     this.themeMode = ThemeMode.system,
-    this.language = AppLanguage.en,
+    this.language = AppLanguage.zh,
   });
 
   final bool useEmbedded;

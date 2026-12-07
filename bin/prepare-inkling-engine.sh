@@ -30,7 +30,7 @@ while read -r origin number commit; do
   fi
   (cd "$repo" && python3 -I "$merge_tool" </dev/null)
   if [[ -n "$(git -C "$repo" diff --name-only --diff-filter=U)" ]]; then
-    printf 'Unresolved Inkling source merge: %s#%s\n' "$origin" "$number" >&2
+    printf 'Inkling 源码合并未解决： %s#%s\n' "$origin" "$number" >&2
     exit 1
   fi
   git -C "$repo" -c user.name=Tarkh -c user.email=tarkh@localhost \
@@ -39,7 +39,7 @@ done < "$pins"
 
 actual=$(git -C "$repo" rev-parse 'HEAD^{tree}')
 if [[ "$actual" != "$tree" ]]; then
-  printf 'Unexpected Inkling source tree: %s (expected %s)\n' "$actual" "$tree" >&2
+  printf 'Inkling 源码树不符： %s （预期 %s）\n' "$actual" "$tree" >&2
   exit 1
 fi
 

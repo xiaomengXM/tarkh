@@ -33,6 +33,7 @@ class _ContextBenchSheetState extends State<ContextBenchSheet> {
             context.tr(
               'Enter 1 to 2,048 output tokens.',
               'Saisissez entre 1 et 2 048 tokens de sortie.',
+              '请输入 1 至 2,048 个输出词元。',
             ),
           ),
         ),
@@ -87,6 +88,7 @@ class _ContextBenchSheetState extends State<ContextBenchSheet> {
                         context.tr(
                           'Prefill and decode benchmark',
                           'Benchmark préremplissage et décodage',
+                          '预填充与解码基准测试',
                         ),
                         style: Theme.of(context).textTheme.titleLarge,
                       ),
@@ -95,6 +97,7 @@ class _ContextBenchSheetState extends State<ContextBenchSheet> {
                       tooltip: context.tr(
                         'Close benchmark',
                         'Fermer le benchmark',
+                        '关闭基准测试',
                       ),
                       icon: const Icon(Icons.close_rounded),
                       onPressed: () => Navigator.pop(context),
@@ -105,6 +108,7 @@ class _ContextBenchSheetState extends State<ContextBenchSheet> {
                   context.tr(
                     'Select input lengths. Each run starts with an empty prompt cache and reports both rates in tokens/s.',
                     'Choisissez les longueurs d’entrée. Chaque essai repart avec un cache de prompt vide et affiche les deux débits en tokens/s.',
+                    '选择输入长度。每次测试均清空提示词缓存，并以词元/秒分别报告两项速率。',
                   ),
                 ),
                 const SizedBox(height: 10),
@@ -140,6 +144,7 @@ class _ContextBenchSheetState extends State<ContextBenchSheet> {
                     labelText: context.tr(
                       'Tokens to decode per run',
                       'Tokens à décoder par essai',
+                      '每次测试的解码词元数',
                     ),
                   ),
                 ),
@@ -155,8 +160,16 @@ class _ContextBenchSheetState extends State<ContextBenchSheet> {
                   ),
                   label: Text(
                     running
-                        ? context.tr('Stop benchmark', 'Arrêter le benchmark')
-                        : context.tr('Run benchmark', 'Lancer le benchmark'),
+                        ? context.tr(
+                            'Stop benchmark',
+                            'Arrêter le benchmark',
+                            '停止测试',
+                          )
+                        : context.tr(
+                            'Run benchmark',
+                            'Lancer le benchmark',
+                            '开始测试',
+                          ),
                   ),
                 ),
                 if (running) ...[
@@ -169,6 +182,7 @@ class _ContextBenchSheetState extends State<ContextBenchSheet> {
                     context.tr(
                       'Measuring $span input tokens…',
                       'Mesure sur $span tokens d’entrée…',
+                      '正在测试 $span 个输入词元…',
                     ),
                   )
                 else if (results.isNotEmpty ||
@@ -180,6 +194,7 @@ class _ContextBenchSheetState extends State<ContextBenchSheet> {
                     context.tr(
                       'Measured model: $model',
                       'Modèle mesuré : $model',
+                      '测试模型：$model',
                     ),
                   ),
                 if (vm.benchmarkContextSize case final size?)
@@ -187,15 +202,16 @@ class _ContextBenchSheetState extends State<ContextBenchSheet> {
                     context.tr(
                       'Loaded context: $size tokens',
                       'Contexte chargé : $size tokens',
+                      '已加载上下文：$size 个词元',
                     ),
                   ),
                 if (results.isNotEmpty) ...[
                   const SizedBox(height: 8),
                   Row(
                     children: [
-                      _Cell(context.tr('Input', 'Entrée')),
-                      _Cell(context.tr('Prefill', 'Prérempl.')),
-                      _Cell(context.tr('Decode', 'Décodage')),
+                      _Cell(context.tr('Input', 'Entrée', '输入')),
+                      _Cell(context.tr('Prefill', 'Prérempl.', '预填充')),
+                      _Cell(context.tr('Decode', 'Décodage', '解码')),
                     ],
                   ),
                   for (final result in results) ...[
@@ -221,6 +237,7 @@ class _ContextBenchSheetState extends State<ContextBenchSheet> {
                         context.tr(
                           'Copy results as CSV',
                           'Copier les résultats en CSV',
+                          '复制 CSV 结果',
                         ),
                       ),
                     ),
@@ -230,6 +247,7 @@ class _ContextBenchSheetState extends State<ContextBenchSheet> {
                   context.tr(
                     '32k is 32,768 input tokens. The loaded context must also fit the output tokens.',
                     '32k correspond à 32 768 tokens d’entrée. Le contexte chargé doit aussi accueillir les tokens de sortie.',
+                    '32k 表示 32,768 个输入词元。已加载的上下文窗口还须容纳输出词元。',
                   ),
                 ),
               ],

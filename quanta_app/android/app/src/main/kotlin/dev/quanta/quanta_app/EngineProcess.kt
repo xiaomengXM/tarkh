@@ -105,7 +105,7 @@ internal class EngineProcess(context: Context, private val strings: NativeString
         useGpuPrefill: Boolean = false,
         longContextTurbo: Boolean = false,
     ): Map<String, Any?> {
-        check(available) { strings.text("The embedded engine is unavailable for this device architecture.", "Le moteur embarqué est indisponible pour l’architecture de cet appareil.") }
+        check(available) { strings.text("The embedded engine is unavailable for this device architecture.", "Le moteur embarqué est indisponible pour l’architecture de cet appareil.", "此设备架构不支持内置引擎。") }
         stop()
         val port = ServerSocket(0, 1, InetAddress.getByName("127.0.0.1")).use { it.localPort }
         val key = UUID.randomUUID().toString().replace("-", "") +
@@ -310,7 +310,7 @@ internal class EngineProcess(context: Context, private val strings: NativeString
         check(quantaCore.canExecute()) {
             strings.text(
                 "Quanta Core binary is unavailable on this device.",
-                "Le moteur Quanta Core est indisponible sur cet appareil.",
+                "Le moteur Quanta Core est indisponible sur cet appareil.", "此设备上无法使用 Quanta Core 引擎。",
             )
         }
         val proc = ProcessBuilder(listOf(quantaCore.path, "--calibrate-json"))
@@ -321,10 +321,10 @@ internal class EngineProcess(context: Context, private val strings: NativeString
         val finished = proc.waitFor(30, TimeUnit.SECONDS)
         if (!finished) {
             proc.destroyForcibly()
-            error(strings.text("Calibration timed out.", "Le calibrage a expiré."))
+            error(strings.text("Calibration timed out.", "Le calibrage a expiré.", "校准超时。"))
         }
         val jsonLine = output.lineSequence().lastOrNull { it.trim().startsWith("{") }
-            ?: error(strings.text("Invalid calibration output.", "Sortie de calibrage invalide."))
+            ?: error(strings.text("Invalid calibration output.", "Sortie de calibrage invalide.", "校准输出无效。"))
         val obj = JSONObject(jsonLine)
         return mapOf(
             "totalCpus" to obj.optInt("total_cpus", 1),
@@ -403,8 +403,8 @@ internal class EngineProcess(context: Context, private val strings: NativeString
                 .joinToString("\n").replace(current.key, "[redacted]")
         }
         val code = current.process.exitValue()
-        val hint = if (code == 137 || code == 9) strings.text(" The device may have run out of memory.", " Mémoire potentiellement insuffisante.") else ""
-        return mapOf("running" to false, "error" to strings.text("The engine stopped ($code).$hint\n$log", "Le moteur s’est arrêté ($code).$hint\n$log").trim())
+        val hint = if (code == 137 || code == 9) strings.text(" The device may have run out of memory.", " Mémoire potentiellement insuffisante.", " 设备内存可能不足。") else ""
+        return mapOf("running" to false, "error" to strings.text("The engine stopped ($code).$hint\n$log", "Le moteur s’est arrêté ($code).$hint\n$log", "引擎已停止（$code）。$hint\n$log").trim())
     }
 
     fun memory(): Map<String, Any?> {
@@ -448,6 +448,6 @@ internal class EngineProcess(context: Context, private val strings: NativeString
         val process = session?.process ?: return
         session = null
         process.destroyForcibly()
-        check(process.waitFor(5, TimeUnit.SECONDS)) { strings.text("Could not stop the previous engine.", "Impossible d’arrêter le moteur précédent.") }
+        check(process.waitFor(5, TimeUnit.SECONDS)) { strings.text("Could not stop the previous engine.", "Impossible d’arrêter le moteur précédent.", "无法停止上一个引擎。") }
     }
 }

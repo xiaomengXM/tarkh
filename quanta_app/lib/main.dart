@@ -26,8 +26,12 @@ class QuantaApp extends StatelessWidget {
           theme: QuantaTheme.light(),
           darkTheme: QuantaTheme.dark(),
           themeMode: viewModel.settings.themeMode,
-          locale: Locale(viewModel.settings.language.name),
-          supportedLocales: const [Locale('en'), Locale('fr')],
+          locale: viewModel.settings.language.locale,
+          supportedLocales: const [
+            Locale('zh', 'CN'),
+            Locale('en'),
+            Locale('fr'),
+          ],
           localizationsDelegates: GlobalMaterialLocalizations.delegates,
           home: ChatScreen(viewModel: viewModel),
         );

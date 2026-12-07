@@ -20,7 +20,7 @@ class _UsbDialogState extends State<UsbDialog> {
     Clipboard.setData(ClipboardData(text: text));
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        content: Text(context.tr('$label copied', '$label copié')),
+        content: Text(context.tr('$label copied', '$label copié', '已复制$label')),
         duration: const Duration(seconds: 2),
       ),
     );
@@ -63,6 +63,7 @@ class _UsbDialogState extends State<UsbDialog> {
         context.tr(
           'USB Compute Server (External Phone GPU)',
           'Serveur de calcul USB (GPU externe)',
+          'USB 计算服务器（手机外置 GPU）',
         ),
       ),
       content: SingleChildScrollView(
@@ -74,19 +75,28 @@ class _UsbDialogState extends State<UsbDialog> {
               context.tr(
                 'Use this phone as a private external inference server over USB3 for Claude Code, OpenCode, Continue, or any OpenAI-compatible tool.',
                 'Utilisez ce téléphone comme serveur d’inférence externe privé en USB3 pour Claude Code, OpenCode, Continue ou tout outil compatible OpenAI.',
+                '通过 USB3 将本机用作私密的外部推理服务器，连接 Claude Code、OpenCode、Continue 或其他兼容 OpenAI 的工具。',
               ),
             ),
             const SizedBox(height: 10),
             _copyable(
-              context.tr('1. USB tunnel (ADB)', '1. Tunnel USB (ADB)'),
+              context.tr(
+                '1. USB tunnel (ADB)',
+                '1. Tunnel USB (ADB)',
+                '1. USB 隧道（ADB）',
+              ),
               command,
             ),
             _copyable(
-              context.tr('2. OpenAI Base URL', '2. Adresse API OpenAI'),
+              context.tr(
+                '2. OpenAI Base URL',
+                '2. Adresse API OpenAI',
+                '2. OpenAI API 基础地址',
+              ),
               endpoint,
             ),
             _copyable(
-              context.tr('3. Model ID', '3. Identifiant du modèle'),
+              context.tr('3. Model ID', '3. Identifiant du modèle', '3. 模型 ID'),
               'quanta-local',
             ),
             Row(
@@ -96,6 +106,7 @@ class _UsbDialogState extends State<UsbDialog> {
                     context.tr(
                       'Session API key',
                       'Clé API de cette session',
+                      '会话 API 密钥',
                     ),
                     style: const TextStyle(fontWeight: FontWeight.w500),
                   ),
@@ -104,6 +115,7 @@ class _UsbDialogState extends State<UsbDialog> {
                   tooltip: context.tr(
                     'Show or hide API key',
                     'Afficher ou masquer la clé',
+                    '显示或隐藏 API 密钥',
                   ),
                   icon: Icon(
                     _showKey
@@ -113,12 +125,14 @@ class _UsbDialogState extends State<UsbDialog> {
                   onPressed: () => setState(() => _showKey = !_showKey),
                 ),
                 IconButton(
-                  tooltip: context.tr('Copy API key', 'Copier la clé API'),
-                  icon: const Icon(Icons.copy_outlined),
-                  onPressed: () => _copy(
-                    context.tr('API key', 'Clé API'),
-                    key,
+                  tooltip: context.tr(
+                    'Copy API key',
+                    'Copier la clé API',
+                    '复制 API 密钥',
                   ),
+                  icon: const Icon(Icons.copy_outlined),
+                  onPressed: () =>
+                      _copy(context.tr('API key', 'Clé API', 'API 密钥'), key),
                 ),
               ],
             ),
@@ -132,6 +146,7 @@ class _UsbDialogState extends State<UsbDialog> {
               context.tr(
                 '1-tap presets for dev tools',
                 'Configurations prêtes à coller',
+                '开发工具一键配置',
               ),
               style: const TextStyle(fontWeight: FontWeight.w700),
             ),
@@ -141,19 +156,38 @@ class _UsbDialogState extends State<UsbDialog> {
               runSpacing: 8,
               children: [
                 OutlinedButton.icon(
-                  onPressed: () => _copy('OpenCode config', openCodeConfig),
+                  onPressed: () => _copy(
+                    context.tr(
+                      'OpenCode config',
+                      'Configuration OpenCode',
+                      'OpenCode 配置',
+                    ),
+                    openCodeConfig,
+                  ),
                   icon: const Icon(Icons.code_rounded, size: 16),
                   label: const Text('OpenCode JSON'),
                 ),
                 OutlinedButton.icon(
-                  onPressed: () => _copy('Shell / Claude env', claudeEnv),
+                  onPressed: () => _copy(
+                    context.tr(
+                      'Shell / Claude env',
+                      'Variables Shell / Claude',
+                      'Shell / Claude 环境变量',
+                    ),
+                    claudeEnv,
+                  ),
                   icon: const Icon(Icons.terminal_rounded, size: 16),
-                  label: const Text('Shell / CLI'),
+                  label: Text(
+                    context.tr('Shell / CLI', 'Shell / CLI', '终端 / CLI'),
+                  ),
                 ),
                 OutlinedButton.icon(
-                  onPressed: () => _copy('curl test', curlCmd),
+                  onPressed: () => _copy(
+                    context.tr('curl test', 'Test curl', 'curl 测试'),
+                    curlCmd,
+                  ),
                   icon: const Icon(Icons.bolt_rounded, size: 16),
-                  label: const Text('curl test'),
+                  label: Text(context.tr('curl test', 'Test curl', 'curl 测试')),
                 ),
               ],
             ),
@@ -162,6 +196,7 @@ class _UsbDialogState extends State<UsbDialog> {
               context.tr(
                 'Tip: Keep the model loaded. Remove the USB tunnel with: adb -d forward --remove tcp:8080',
                 'Astuce : gardez le modèle chargé. Fermez le tunnel avec : adb -d forward --remove tcp:8080',
+                '提示：请保持模型加载。使用以下命令移除 USB 隧道：adb -d forward --remove tcp:8080',
               ),
               style: Theme.of(context).textTheme.bodySmall,
             ),
@@ -171,7 +206,7 @@ class _UsbDialogState extends State<UsbDialog> {
       actions: [
         FilledButton(
           onPressed: () => Navigator.pop(context),
-          child: Text(context.tr('Done', 'Terminer')),
+          child: Text(context.tr('Done', 'Terminer', '完成')),
         ),
       ],
     );
@@ -186,7 +221,7 @@ class _UsbDialogState extends State<UsbDialog> {
       style: const TextStyle(fontFamily: 'monospace', fontSize: 12),
     ),
     trailing: IconButton(
-      tooltip: context.tr('Copy $title', 'Copier $title'),
+      tooltip: context.tr('Copy $title', 'Copier $title', '复制$title'),
       onPressed: () => _copy(title, value),
       icon: const Icon(Icons.copy_outlined),
     ),

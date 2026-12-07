@@ -45,6 +45,7 @@ class ContextBenchmark {
       throw const LlamaException(
         'Context size is unavailable from /props.',
         'Fenêtre de contexte indisponible sur /props.',
+        '无法从 /props 获取上下文窗口大小。',
       );
     }
     return context;
@@ -62,6 +63,7 @@ class ContextBenchmark {
       throw const LlamaException(
         'The engine did not return benchmark tokens.',
         'Le moteur ne renvoie pas les tokens de test.',
+        '引擎未返回基准测试所需的词元。',
       );
     }
     return tokens.cast<int>();
@@ -96,6 +98,7 @@ class ContextBenchmark {
       throw const LlamaException(
         'The engine did not prefill all requested tokens.',
         'Le moteur n’a pas prérempli tous les tokens demandés.',
+        '引擎未完成全部请求词元的预填充。',
       );
     }
     final generated = timings['predicted_n'];
@@ -103,6 +106,7 @@ class ContextBenchmark {
       throw LlamaException(
         'The engine decoded $generated of $decodeTokens requested tokens.',
         'Le moteur a décodé $generated tokens sur les $decodeTokens demandés.',
+        '请求解码 $decodeTokens 个词元，引擎实际解码了 $generated 个。',
       );
     }
     final prefill = timings['prompt_per_second'];
@@ -118,6 +122,7 @@ class ContextBenchmark {
       throw const LlamaException(
         'Prefill and decode timings are unavailable.',
         'Les mesures de préremplissage et de décodage sont indisponibles.',
+        '无法获取预填充和解码耗时。',
       );
     }
     return ContextBenchResult(
@@ -164,6 +169,7 @@ class ContextBenchmark {
       throw LlamaException(
         'The engine returned HTTP ${response.statusCode} on /$path.',
         'Le moteur a répondu HTTP ${response.statusCode} sur /$path.',
+        '引擎在 /$path 返回 HTTP ${response.statusCode}。',
       );
     }
     final decoded = jsonDecode(utf8.decode(response.bodyBytes));
@@ -171,6 +177,7 @@ class ContextBenchmark {
       throw LlamaException(
         'Invalid engine response on /$path.',
         'Réponse invalide du moteur sur /$path.',
+        '引擎在 /$path 返回了无效响应。',
       );
     }
     return decoded;

@@ -52,7 +52,7 @@ test("en loopback la clé n'est pas requise et l'URL OpenAI est celle de l'UI", 
   const lines = uiExposureLines(policy);
   assert.equal(policy.keyRequired, false);
   assert.equal(policy.allowed, true);
-  assert.equal(lines.key, "non");
+  assert.equal(lines.key, "否");
   assert.equal(lines.base, "http://127.0.0.1:8080/v1");
   assert.equal(policy.bindHost, "127.0.0.1");
 });
@@ -61,11 +61,11 @@ test("hors loopback sans clé, l'exposition est refusée", () => {
   const policy = exposurePolicy({ host: "0.0.0.0", port: 8080, apiKey: "" });
   assert.equal(policy.keyRequired, true);
   assert.equal(policy.allowed, false);
-  assert.match(policy.error, /clé API/);
+  assert.match(policy.error, /API 密钥/);
   const withKey = exposurePolicy({ host: "192.168.1.20", port: 8080, apiKey: "saisie-utilisateur" });
   assert.equal(withKey.allowed, true);
   assert.equal(withKey.bindHost, "0.0.0.0");
-  assert.equal(uiExposureLines(withKey).key, "oui");
+  assert.equal(uiExposureLines(withKey).key, "是");
 });
 
 test("la page ne contient pas de clé en dur", () => {
