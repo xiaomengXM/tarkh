@@ -6,13 +6,86 @@ on:
     branches: [main]
 
 jobs:
-  build:
+  # 原生引擎单独一个 job：产物通过 artifact 传递，打包重试时不再重编 C++
+  native:
     runs-on: ubuntu-22.04
-    timeout-minutes: 240
-
+    timeout-minutes: 180
     steps:
-      - name: 检出源码
-        uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+
+      - name: 定位并配置 Android SDK
+        run: |
+          for c in "${ANDROID_SDK_ROOT:-}" "${ANDROID_HOME:-}" /usr/local/lib/android/sdk "$HOME/android-sdk" /opt/android-sdk; do
+            if [ -n "$c" ] && [ -d "$c/platform-tools" ]; then SDK="$c"; break; fi
+          done
+          if [ -z "${SDK:-}" ]; then
+            SDK=/usr/local/lib/android/sdk
+            sudo mkdir -p "$SDK/cmdline-tools"
+            curl -sL -o /tmp/ct.zip https://dl.google.com/android/repository/commandlinetools-linux-11076708_latest.zip
+            sudo unzip -q /tmp/ct.zip -d "$SDK/cmdline-tools"
+            sudo mv "$SDK/cmdline-tools/cmdline-tools" "$SDK/cmdline-tools/latest"
+          fi
+          echo "ANDROID_SDK_ROOT=$SDK" >> "$GITHUB_ENV"
+          echo "ANDROID_HOME=$SDK" >> "$GITHUB_ENV"
+          SDKM=$(find "$SDK/cmdline-tools" -name sdkmanager -type f 2>/dev/null | sort | tail -1)
+          [ -n "$SDKM" ] || { echo "sdkmanager 未找到"; exit 1; }
+          yes | "$SDKM" --licenses > /dev/null 2>&1 || true
+          "$SDKM" "ndk;28.2.13676358" "platforms;android-36" "build-tools;36.0.0" "cmake;3.22.1"
+          echo "ANDROID_NDK_HOME=$SDK/ndk/28.2.13676358" >> "$GITHUB_ENV"
+
+      # 关键：以源码内容哈希为 key，源码不变即直接命中，跳过十几分钟的 C++ 编译
+      - name: 缓存原生编译产物
+        id: native-cache
+        uses: actions/cache@v4
+        with:
+          path: |
+            quanta_app/.quanta-engine/jniLibs
+            quanta_app/.quanta-engine/build
+            quanta_app/.quanta-engine/source-*
+          key: tarkh-native-${{ runner.os }}-${{ hashFiles('quanta_core/**', 'bin/build-quanta-core.sh', 'bin/build-android-engine.sh', 'bin/prepare-inkling-engine.sh', 'bin/inkling-engine-pins.txt', 'bin/*.patch') }}
+          restore-keys: |
+            tarkh-native-${{ runner.os }}-
+
+      - name: 构建 quanta_core 与 llama.cpp 引擎
+        run: |
+          chmod +x bin/*.sh
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ninja-build cmake patch
+          mkdir -p quanta_app/.quanta-engine/jniLibs/arm64-v8a
+          # 只补缺失的产物，已存在则不再重编
+          if [ -f quanta_app/.quanta-engine/jniLibs/arm64-v8a/libquanta_core.so ]; then
+            echo "quanta_core 已缓存，跳过"
+          else
+            bash bin/build-quanta-core.sh
+          fi
+          if [ -f quanta_app/.quanta-engine/jniLibs/arm64-v8a/libquanta_engine_armv82.so ] && \
+             [ -f quanta_app/.quanta-engine/jniLibs/arm64-v8a/libquanta_engine.so ]; then
+            echo "llama.cpp 引擎已缓存，跳过"
+          else
+            bash bin/build-android-engine.sh arm64-v8a
+          fi
+          ls -lh quanta_app/.quanta-engine/jniLibs/arm64-v8a/
+
+      - name: 校验引擎产物
+        run: |
+          test -f quanta_app/.quanta-engine/jniLibs/arm64-v8a/libquanta_core.so
+          test -f quanta_app/.quanta-engine/jniLibs/arm64-v8a/libquanta_engine.so
+          test -f quanta_app/.quanta-engine/jniLibs/arm64-v8a/libquanta_engine_armv82.so
+          file quanta_app/.quanta-engine/jniLibs/arm64-v8a/*.so || true
+
+      - name: 上传引擎产物
+        uses: actions/upload-artifact@v4
+        with:
+          name: native-libs
+          path: quanta_app/.quanta-engine/jniLibs
+          retention-days: 7
+
+  apk:
+    needs: native
+    runs-on: ubuntu-22.04
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
 
       - name: 安装 JDK 17
         uses: actions/setup-java@v4
@@ -32,55 +105,41 @@ jobs:
           for c in "${ANDROID_SDK_ROOT:-}" "${ANDROID_HOME:-}" /usr/local/lib/android/sdk "$HOME/android-sdk" /opt/android-sdk; do
             if [ -n "$c" ] && [ -d "$c/platform-tools" ]; then SDK="$c"; break; fi
           done
-          if [ -z "${SDK:-}" ]; then
-            echo "未找到预装 SDK，安装官方命令行工具"
-            SDK=/usr/local/lib/android/sdk
-            sudo mkdir -p "$SDK/cmdline-tools"
-            curl -sL -o /tmp/ct.zip https://dl.google.com/android/repository/commandlinetools-linux-11076708_latest.zip
-            sudo unzip -q /tmp/ct.zip -d "$SDK/cmdline-tools"
-            sudo mv "$SDK/cmdline-tools/cmdline-tools" "$SDK/cmdline-tools/latest"
-          fi
-          echo "SDK=$SDK"
+          [ -n "${SDK:-}" ] || SDK=/usr/local/lib/android/sdk
           echo "ANDROID_SDK_ROOT=$SDK" >> "$GITHUB_ENV"
           echo "ANDROID_HOME=$SDK" >> "$GITHUB_ENV"
           SDKM=$(find "$SDK/cmdline-tools" -name sdkmanager -type f 2>/dev/null | sort | tail -1)
           [ -n "$SDKM" ] || { echo "sdkmanager 未找到"; exit 1; }
-          echo "sdkmanager=$SDKM"
           yes | "$SDKM" --licenses > /dev/null 2>&1 || true
           "$SDKM" "ndk;28.2.13676358" "platforms;android-36" "build-tools;36.0.0" "cmake;3.22.1"
           echo "ANDROID_NDK_HOME=$SDK/ndk/28.2.13676358" >> "$GITHUB_ENV"
 
-      - name: 确认构建环境
-        run: |
-          flutter --version
-          java -version
-          echo "NDK=$ANDROID_NDK_HOME"
-          ls "$ANDROID_NDK_HOME" | head
+      - name: 下载引擎产物
+        uses: actions/download-artifact@v4
+        with:
+          name: native-libs
+          path: quanta_app/.quanta-engine/jniLibs
 
-      - name: 缓存依赖
+      - name: 缓存 Gradle 与 pub
         uses: actions/cache@v4
         with:
           path: |
             ~/.pub-cache
             ~/.gradle/caches
             ~/.gradle/wrapper
-          key: tarkh-apk-${{ runner.os }}-${{ hashFiles('quanta_app/pubspec.lock') }}
+          key: tarkh-gradle-${{ runner.os }}-${{ hashFiles('quanta_app/pubspec.lock') }}
           restore-keys: |
-            tarkh-apk-${{ runner.os }}-
-
-      - name: 构建 quanta_core 与 llama.cpp 引擎
-        run: |
-          chmod +x bin/*.sh
-          sudo apt-get update -qq
-          sudo apt-get install -y -qq ninja-build cmake patch
-          bash bin/build-quanta-core.sh
-          bash bin/build-android-engine.sh arm64-v8a
-          ls -lh quanta_app/.quanta-engine/jniLibs/arm64-v8a/
+            tarkh-gradle-${{ runner.os }}-
 
       - name: 校验包名与默认中文
         run: |
           grep -q 'applicationId = "dev.tarkh.cn"' quanta_app/android/app/build.gradle.kts
           grep -q 'this.language = AppLanguage.zh' quanta_app/lib/domain/models/chat_settings.dart
+
+      # 插件自带的 lint 检测器在 release 会崩溃，直接关闭 lint，避免无意义失败
+      - name: 关闭 release lint
+        run: |
+          printf '\nandroid {\n    lint {\n        checkReleaseBuilds = false\n        abortOnError = false\n    }\n}\n' >> quanta_app/android/app/build.gradle.kts
 
       - name: 分析、测试并构建 APK
         working-directory: quanta_app
@@ -88,12 +147,13 @@ jobs:
           flutter pub get
           flutter analyze
           flutter test
-          flutter build apk --release --target-platform android-arm64
+          flutter build apk --release --target-platform android-arm64 --no-tree-shake-icons
           ls -lh build/app/outputs/flutter-apk/
 
       - name: 导出并校验产物
         run: |
           APK="quanta_app/build/app/outputs/flutter-apk/app-release.apk"
+          test -f "$APK" || { echo "APK 未生成"; exit 1; }
           cp "$APK" "tarkh-zh-cn-arm64.apk"
           AAPT2=$(find "$ANDROID_SDK_ROOT/build-tools" -name aapt2 | sort | tail -1)
           "$AAPT2" dump badging "tarkh-zh-cn-arm64.apk" | head -5
