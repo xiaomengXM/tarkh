@@ -51,6 +51,10 @@ Android 服务器监听本机回环地址。每次重新加载模型后，须按
 
 模型选择器中选择 **服务器**，填写 API 地址，例如 Termux 的 `http://127.0.0.1:8080/v1`，或反向代理后的 `https://machine.example/llm/v1`。应用查询 `/v1/models`，也允许手动填写模型 ID。非本机回环地址必须填写 API 密钥；密钥仅在会话内存中保存。服务器支持时可选择 OpenAI 或 llama.cpp/Inkling 推理请求格式。
 
+## 中文版包名与并行安装
+
+本仓库的中文构建使用 `dev.tarkh.cn`，应用名为 **Tarkh 中文版**，可与上游 `dev.quanta.quanta_app` 同时安装。两者使用不同包名与独立数据目录；原版模型需在中文版中重新导入，或通过 Android 分享给 Tarkh 中文版。导出用的 FileProvider authority 按 `${applicationId}.exports` 自动派生，因此不会冲突。
+
 ## 构建与测试
 
 Android 构建需要 Flutter 3.50 或更高版本、Android SDK、Java、NDK 28.2.13676358、CMake、Ninja、Git、Python 3 和 `patch`。ARM64 构建会检出并校验 RTorney 的 Inkling-2-Mini 量化模型所用 llama.cpp 源码，再对副本应用 Quanta 优化。首次构建下载固定版本；可通过 `QUANTA_LLAMA_SOURCE` 指定已有的兼容源码目录。APK 面向 Android 8 及更高版本的 ARM64 设备，沿用上游当前的开发签名配置。
