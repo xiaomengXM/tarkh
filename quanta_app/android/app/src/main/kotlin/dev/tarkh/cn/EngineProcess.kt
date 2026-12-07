@@ -1,4 +1,4 @@
-package dev.quanta.quanta_app
+package dev.tarkh.cn
 
 import android.app.ActivityManager
 import android.content.Context

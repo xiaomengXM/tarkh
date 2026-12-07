@@ -5,7 +5,7 @@ typedef SpeechUpdate = ({int id, String? text, String? error, bool finished});
 class SpeechInput {
   const SpeechInput();
 
-  static const _channel = MethodChannel('dev.quanta/speech_input');
+  static const _channel = MethodChannel('dev.tarkh.cn/speech_input');
 
   void listen(void Function(SpeechUpdate)? callback) {
     _channel.setMethodCallHandler(

@@ -1,4 +1,4 @@
-package dev.quanta.quanta_app
+package dev.tarkh.cn
 
 import java.io.File
 import java.nio.file.Files

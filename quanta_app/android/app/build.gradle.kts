@@ -5,7 +5,7 @@ plugins {
 }
 
 android {
-    namespace = "dev.quanta.quanta_app"
+    namespace = "dev.tarkh.cn"
     compileSdk = flutter.compileSdkVersion
     ndkVersion = flutter.ndkVersion
 
@@ -15,7 +15,7 @@ android {
     }
 
     defaultConfig {
-        applicationId = "dev.quanta.quanta_app"
+        applicationId = "dev.tarkh.cn"
         minSdk = maxOf(flutter.minSdkVersion, 26)
         targetSdk = flutter.targetSdkVersion
         // Uses the version code from pubspec.yaml. When using split APKs, 1000 * ABI_VERSION

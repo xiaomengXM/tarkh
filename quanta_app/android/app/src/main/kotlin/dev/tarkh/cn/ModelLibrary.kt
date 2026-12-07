@@ -1,4 +1,4 @@
-package dev.quanta.quanta_app
+package dev.tarkh.cn
 
 import android.content.ContentResolver
 import android.content.Context
